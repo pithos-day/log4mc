@@ -15,6 +15,7 @@
     "consume": true,
     "kill": true,
     "damage": true,
+    "gamemode_change": true,
     "world_change": true,
     "respawn": true,
     "enchant": true,

@@ -74,6 +74,7 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 | `container_open`、`container_close` | チェストやかまどなどを開いた、閉じた | `container`、`block`、`entity` |
 | `container_change` | 入れ物の中身を動かした | `container`、`block`、`entity`、`changes` |
 | `advancement` | 進捗を達成した | `advancement`、`announced`（画面に出る進捗か） |
+| `gamemode_change` | ゲームモードが変わった | `from`、`to`。共通の項目の `gamemode` は `from` と同じ |
 | `world_change` | ディメンションを移動した | `from`、`to` |
 | `respawn` | 復活した | `reason` |
 | `chat` | チャットを送った | `message` |
@@ -107,6 +108,7 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 {"type":"container_change","container":"chest","block":{"type":"minecraft:chest","x":18,"y":-60,"z":1},"entity":null,"changes":[{"item":"minecraft:stone","delta":64}]}
 {"type":"container_close","container":"chest","block":{"type":"minecraft:chest","x":18,"y":-60,"z":1},"entity":null}
 {"type":"advancement","advancement":"minecraft:story/mine_stone","announced":true}
+{"type":"gamemode_change","from":"survival","to":"spectator"}
 {"type":"world_change","from":"minecraft:overworld","to":"minecraft:the_nether"}
 {"type":"respawn","reason":"death"}
 {"type":"chat","message":"こんにちは"}

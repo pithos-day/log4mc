@@ -14,11 +14,12 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.PlayerAdvancementDoneEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerGameModeChangeEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 
-/** ブロック、進捗、移動、操作、チャット。 */
+/** ブロック、進捗、ゲームモード、移動、操作、チャット。 */
 final class WorldEvents {
     private final Capture capture;
 
@@ -51,6 +52,12 @@ final class WorldEvents {
                 capture.event(event.getPlayer(), "respawn", body -> {
                     body.add("pos", Describe.position(event.getRespawnedLocation()));
                     body.addProperty("reason", Describe.lower(event.getRespawnReason()));
+                }));
+        // 変わる前に届くので、共通の項目の gamemode は from と同じになる
+        capture.on(EventKind.GAMEMODE_CHANGE, PlayerGameModeChangeEvent.class, event ->
+                capture.event(event.getPlayer(), "gamemode_change", body -> {
+                    body.addProperty("from", Describe.lower(event.getPlayer().getGameMode()));
+                    body.addProperty("to", Describe.lower(event.getNewGameMode()));
                 }));
         capture.on(EventKind.WORLD_CHANGE, PlayerChangedWorldEvent.class, event ->
                 capture.event(event.getPlayer(), "world_change", body -> {
