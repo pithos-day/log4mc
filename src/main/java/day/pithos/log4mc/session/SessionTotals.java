@@ -1,8 +1,6 @@
 package day.pithos.log4mc.session;
 
-import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonPrimitive;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
@@ -73,12 +71,11 @@ public final class SessionTotals {
     }
 
     private void add(JsonObject target, String key, String statistic) {
-        Integer value = difference(statistic);
-        target.add(key, value == null ? JsonNull.INSTANCE : new JsonPrimitive(value));
+        target.addProperty(key, difference(statistic));
     }
 
     private void addDamage(JsonObject target, String key, String statistic) {
         Integer value = difference(statistic);
-        target.add(key, value == null ? JsonNull.INSTANCE : new JsonPrimitive(value / DAMAGE_SCALE));
+        target.addProperty(key, value == null ? null : value / DAMAGE_SCALE);
     }
 }

@@ -2,7 +2,6 @@ package day.pithos.log4mc.capture;
 
 import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent;
 import com.google.gson.JsonNull;
-import com.google.gson.JsonPrimitive;
 import day.pithos.log4mc.config.EventKind;
 import day.pithos.log4mc.output.RecordFile;
 import io.papermc.paper.advancement.AdvancementDisplay;
@@ -79,7 +78,7 @@ final class WorldEvents {
         }
         capture.event(event.getPlayer(), "interact", body -> {
             body.addProperty("action", onBlock ? "block" : "item");
-            body.add("hand", Describe.text(event.getHand() == null ? null : Describe.lower(event.getHand())));
+            body.addProperty("hand", event.getHand() == null ? null : Describe.lower(event.getHand()));
             body.add("item", Describe.item(event.getItem()));
             body.add("block", onBlock ? Describe.block(event.getClickedBlock()) : JsonNull.INSTANCE);
             body.add("entity", JsonNull.INSTANCE);
@@ -105,14 +104,14 @@ final class WorldEvents {
     private void chat(AsyncChatEvent event) {
         Instant at = Instant.now();
         Player player = event.getPlayer();
-        String message = CombatEvents.plain(event.message());
+        String message = Describe.plain(event.message());
         capture.onMainThread("chat", () -> {
             Capture.Draft draft = capture.draft(player, "chat");
             if (draft == null) {
                 capture.writer().lost(RecordFile.EVENTS, "退出と重なったチャットを記録できません");
                 return;
             }
-            draft.body().add("message", message == null ? JsonNull.INSTANCE : new JsonPrimitive(message));
+            draft.body().addProperty("message", message);
             capture.write(new Capture.Draft(at, draft.tick(), draft.type(), draft.body()));
         });
     }

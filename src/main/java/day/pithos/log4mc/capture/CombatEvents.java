@@ -6,9 +6,7 @@ import com.google.gson.JsonObject;
 import day.pithos.log4mc.config.EventKind;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.damage.DamageSource;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -38,24 +36,14 @@ final class CombatEvents {
         capture.event(player, "death", body -> {
             Component message = event.deathMessage();
             body.addProperty("damageType", damageType(source));
-            body.add("messageKey", Describe.text(message instanceof TranslatableComponent text ? text.key() : null));
-            body.add("message", Describe.text(plain(message)));
+            body.addProperty("messageKey", message instanceof TranslatableComponent text ? text.key() : null);
+            body.addProperty("message", Describe.plain(message));
             body.add("killer", Describe.entity(source.getCausingEntity()));
-            Entity direct = source.getDirectEntity();
-            body.add("direct", Describe.text(direct == null ? null : Describe.entityKey(direct)));
+            body.addProperty("direct", Describe.entityKey(source.getDirectEntity()));
             body.add("weapon", Describe.weapon(source));
             body.addProperty("keptInventory", event.getKeepInventory());
             body.add("nearby", Describe.nearby(player));
         });
-    }
-
-    /** 1行の文にする。翻訳は、サーバーが持つ英語になる。 */
-    static String plain(Component message) {
-        if (message == null) {
-            return null;
-        }
-        String text = PlainTextComponentSerializer.plainText().serialize(message).replaceAll("\\R", " ");
-        return text.isEmpty() ? null : text;
     }
 
     private void kill(EntityDeathEvent event) {
@@ -84,8 +72,7 @@ final class CombatEvents {
         capture.event(player, "damage", body -> {
             addAmount(body, event);
             body.add("attacker", Describe.entity(source.getCausingEntity()));
-            Entity direct = source.getDirectEntity();
-            body.add("direct", Describe.text(direct == null ? null : Describe.entityKey(direct)));
+            body.addProperty("direct", Describe.entityKey(source.getDirectEntity()));
             body.addProperty("health", Describe.round(player.getHealth(), 2));
             body.add("nearby", Describe.nearby(player));
         });

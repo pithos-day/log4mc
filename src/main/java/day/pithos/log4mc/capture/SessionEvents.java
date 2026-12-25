@@ -64,8 +64,8 @@ final class SessionEvents {
         body.addProperty("alreadyOnline", alreadyOnline);
         if (capture.config().recordIp()) {
             InetSocketAddress address = player.getAddress();
-            body.add("ip", Describe.text(
-                    address == null || address.getAddress() == null ? null : address.getAddress().getHostAddress()));
+            body.addProperty("ip",
+                    address == null || address.getAddress() == null ? null : address.getAddress().getHostAddress());
         }
         writeEssential(draft);
     }
@@ -75,7 +75,7 @@ final class SessionEvents {
         if (draft == null) {
             return;
         }
-        draft.body().add("reason", Describe.text(reason));
+        draft.body().addProperty("reason", reason);
         draft.body().add("totals", totals(player));
         capture.sessions().remove(player.getUniqueId());
         writeEssential(draft);

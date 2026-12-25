@@ -122,7 +122,6 @@ final class PeriodicRecords {
 
     private static Track track(Player player) {
         Location location = player.getLocation();
-        Entity vehicle = player.getVehicle();
         return new Track(
                 location.getWorld().getKey().toString(),
                 Describe.round(location.getX(), 2),
@@ -133,7 +132,7 @@ final class PeriodicRecords {
                 input(player.getCurrentInput()),
                 state(player),
                 Describe.itemKey(player.getInventory().getItemInMainHand()),
-                vehicle == null ? null : Describe.entityKey(vehicle));
+                Describe.entityKey(player.getVehicle()));
     }
 
     private static String input(Input input) {

@@ -110,7 +110,7 @@ final class ItemEvents {
             JsonObject body = crafting.draft.body();
             body.addProperty("item", key.item());
             body.addProperty("count", count);
-            body.add("via", Describe.text(key.via()));
+            body.addProperty("via", key.via());
             capture.write(crafting.draft);
         }
     }

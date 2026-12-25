@@ -1,7 +1,9 @@
 package day.pithos.log4mc.capture;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
+import net.kyori.adventure.text.Component;
 import org.junit.jupiter.api.Test;
 
 class DescribeTest {
@@ -16,5 +18,12 @@ class DescribeTest {
     void 桁違いに大きい値は丸めない() {
         assertEquals(Float.MAX_VALUE, Describe.round(Float.MAX_VALUE, 3));
         assertEquals(-Float.MAX_VALUE, Describe.round(-Float.MAX_VALUE, 3));
+    }
+
+    @Test
+    void 文章は1行にし空ならnullにする() {
+        assertEquals("a b c", Describe.plain(Component.text("a\nb\r\nc")));
+        assertNull(Describe.plain(Component.text("")));
+        assertNull(Describe.plain(null));
     }
 }

@@ -9,6 +9,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.damage.DamageSource;
@@ -33,8 +35,13 @@ final class Describe {
 
     private Describe() {}
 
-    static JsonElement text(String value) {
-        return value == null ? JsonNull.INSTANCE : new JsonPrimitive(value);
+    /** 1行の文にする。翻訳は、サーバーが持つ英語になる。空なら null。 */
+    static String plain(Component message) {
+        if (message == null) {
+            return null;
+        }
+        String text = PlainTextComponentSerializer.plainText().serialize(message).replaceAll("\\R", " ");
+        return text.isEmpty() ? null : text;
     }
 
     static String lower(Enum<?> value) {
@@ -77,7 +84,8 @@ final class Describe {
     }
 
     static JsonElement item(ItemStack item) {
-        return text(itemKey(item));
+        String key = itemKey(item);
+        return key == null ? JsonNull.INSTANCE : new JsonPrimitive(key);
     }
 
     static JsonElement stack(ItemStack item) {
@@ -122,7 +130,7 @@ final class Describe {
     }
 
     static String entityKey(Entity entity) {
-        return entity.getType().getKey().toString();
+        return entity == null ? null : entity.getType().getKey().toString();
     }
 
     /** 攻撃に使われた武器。飛び道具は、放ったときの弓などを返す。 */
