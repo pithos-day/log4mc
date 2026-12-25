@@ -6,13 +6,11 @@ import java.util.UUID;
 /** 1人のプレイヤーの、参加から退出まで。 */
 public final class Session {
     private final String id = Ids.random();
-    private final UUID uuid;
     private final JsonObject player = new JsonObject();
     private final SessionTotals totals;
     private Object lastTrack;
 
     public Session(UUID uuid, String name, SessionTotals totals) {
-        this.uuid = uuid;
         this.totals = totals;
         player.addProperty("uuid", uuid.toString());
         player.addProperty("name", name);
@@ -20,10 +18,6 @@ public final class Session {
 
     public String id() {
         return id;
-    }
-
-    public UUID uuid() {
-        return uuid;
     }
 
     /** 行に付ける {@code player}。複数の行で使い回すので、変更してはならない。 */
@@ -35,8 +29,12 @@ public final class Session {
         return totals;
     }
 
-    /** 前に書いた動きと違うか。違えば覚え直す。 */
-    public boolean moved(Object track) {
+    /**
+     * 前に書いた動きと違えば、覚え直す。
+     *
+     * @return 違っていたか
+     */
+    public boolean updateTrackIfChanged(Object track) {
         if (track.equals(lastTrack)) {
             return false;
         }

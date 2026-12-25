@@ -37,6 +37,7 @@ final class InventoryEvents {
     }
 
     void register() {
+        // 作成の記録も settle で区切るので、入れ物や作業台を記録しない設定でも受け取る
         capture.listen(InventoryClickEvent.class, EventPriority.MONITOR, true, event -> {
             capture.settle();
             if (event.getWhoClicked() instanceof Player player) {

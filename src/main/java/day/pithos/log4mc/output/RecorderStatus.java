@@ -46,7 +46,7 @@ final class RecorderStatus {
         return counters;
     }
 
-    void written(RecordFile file, long lines) {
+    void setWritten(RecordFile file, long lines) {
         written.get(file).set(lines);
     }
 
@@ -62,7 +62,7 @@ final class RecorderStatus {
         (file == RecordFile.SAMPLES ? skippedSamples : skippedTracks).incrementAndGet();
     }
 
-    void lastError(String message) {
+    void setLastError(String message) {
         lastError = message;
     }
 

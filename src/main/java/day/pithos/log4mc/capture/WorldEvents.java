@@ -72,8 +72,9 @@ final class WorldEvents {
             return;
         }
         boolean onBlock = event.getClickedBlock() != null;
-        boolean blockDenied = !onBlock || event.useInteractedBlock() == Event.Result.DENY;
-        if (blockDenied && event.useItemInHand() == Event.Result.DENY) {
+        boolean canUseBlock = onBlock && event.useInteractedBlock() != Event.Result.DENY;
+        boolean canUseItem = event.useItemInHand() != Event.Result.DENY;
+        if (!canUseBlock && !canUseItem) {
             return;
         }
         capture.event(event.getPlayer(), "interact", body -> {

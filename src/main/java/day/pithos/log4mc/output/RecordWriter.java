@@ -102,7 +102,7 @@ public final class RecordWriter {
             if (!overflowLogged) {
                 overflowLogged = true;
                 String message = file.fileName() + " への書き込みが間に合わず、行を捨てました";
-                status.lastError(message);
+                status.setLastError(message);
                 log.warn(message + "。捨てた数は recorder.json に残します");
             }
             return;
@@ -123,7 +123,7 @@ public final class RecordWriter {
     /** 出来事を写し取れず、行を作れなかったことを数える。 */
     public void lost(RecordFile file, String reason) {
         status.drop(file, 1);
-        status.lastError(reason);
+        status.setLastError(reason);
     }
 
     /**
@@ -184,7 +184,7 @@ public final class RecordWriter {
         } catch (AbandonedException | InterruptedException e) {
             // 書き残しは finish で数える
         } catch (Throwable e) {
-            status.lastError("記録のスレッドが止まりました: " + e);
+            status.setLastError("記録のスレッドが止まりました: " + e);
             log.warn("記録のスレッドが止まりました: " + e);
         } finally {
             Thread.interrupted();
@@ -200,7 +200,7 @@ public final class RecordWriter {
             }
             JsonlFile opened = JsonlFile.open(dir.resolve(file.fileName()), opener);
             files.put(file, opened);
-            status.written(file, opened.lines());
+            status.setWritten(file, opened.lines());
             if (opened.hadBrokenTail()) {
                 status.drop(file, 1);
                 log.warn(file.fileName() + " の末尾に書きかけの行があったため、取り除きました");
@@ -210,7 +210,7 @@ public final class RecordWriter {
             status.inherit(dir);
         } catch (IOException e) {
             // 引き継げなくても、これからの記録は続けられる
-            status.lastError(e.getMessage());
+            status.setLastError(e.getMessage());
             log.warn("前の記録の欠けを引き継げません: " + e.getMessage());
         }
     }
@@ -236,7 +236,7 @@ public final class RecordWriter {
             byte[] bytes = entry.getValue().toByteArray();
             int rows = counts.get(file);
             retry(file.fileName() + " に書けません", () -> target.append(bytes, rows));
-            status.written(file, target.lines());
+            status.setWritten(file, target.lines());
             pending.get(file).addAndGet(-rows);
         }
     }
@@ -269,7 +269,7 @@ public final class RecordWriter {
                 }
                 return;
             } catch (IOException e) {
-                status.lastError(failure + ": " + e);
+                status.setLastError(failure + ": " + e);
                 if (!failed) {
                     failed = true;
                     log.warn(failure + "。間を空けてやり直します: " + e);
@@ -301,7 +301,7 @@ public final class RecordWriter {
         } catch (IOException e) {
             if (!statusFailureLogged) {
                 statusFailureLogged = true;
-                status.lastError("recorder.json を書けません: " + e);
+                status.setLastError("recorder.json を書けません: " + e);
                 log.warn("recorder.json を書けません: " + e);
             }
         }
@@ -312,7 +312,7 @@ public final class RecordWriter {
             try (file) {
                 file.discardPartial();
             } catch (IOException e) {
-                status.lastError("ファイルを閉じられません: " + e);
+                status.setLastError("ファイルを閉じられません: " + e);
             }
         }
     }

@@ -113,7 +113,7 @@ final class PeriodicRecords {
                 continue;
             }
             Track track = track(player);
-            if (session.moved(track)) {
+            if (session.updateTrackIfChanged(track)) {
                 capture.writer().write(
                         RecordFile.TRACKS, Instant.now(), Bukkit.getCurrentTick(), "track", toJson(session, track));
             }
