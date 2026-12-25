@@ -4,11 +4,15 @@ README の「使い方」の続き。
 
 ## 設定ファイル
 
+`plugins/log4mc/config.json` に置く。なければ、サーバーの起動時に既定値で作る。
+
 | 項目 | 既定値 | 内容 |
 | --- | --- | --- |
 | `schema` | `1` | 設定の形式の版。`1` 以外なら記録を始めない |
-| `outputDir` | （必須） | 書き出すフォルダの絶対パス。log4mc はフォルダを作らない |
-| `serverId`、`runId` | `null` | `recorder.json` にそのまま書く |
+| `enabled` | `true` | `false` なら何も記録しない |
+| `outputDir` | 起動ごとのフォルダ | 書き出すフォルダの絶対パス。指定したフォルダは log4mc が作らないので、先に用意する |
+| `serverId` | `null` | サーバーを見分けるための文字列。`recorder.json` にそのまま書く |
+| `runId` | 起動ごとのフォルダの名前 | 起動回を見分けるための文字列。`recorder.json` にそのまま書く。`outputDir` を指定したときの既定値は `null` |
 | `events.<種類>` | 下の表 | `false` にした種類は記録しない |
 | `samples.intervalSec` | `10` | `samples.jsonl` の間隔（秒）。`0` なら書かない |
 | `samples.fields` | `["position", "health", "food", "xp"]` | `samples.jsonl` に入れる項目。`inventory` も選べる |
@@ -20,6 +24,27 @@ README の「使い方」の続き。
 - 知らない項目は無視し、まとめて1度だけ警告する
 - JSON が壊れているときや、値の型が違うときは、記録を始めずに理由をログに出す。サーバーは普通に動く
 - 間隔はサーバーの tick で数えるので、処理が遅れている間は実時間より長くなる
+
+## 記録が分かれる単位
+
+サーバーの起動から停止までの1回分を「起動回」と呼ぶ。`outputDir` を省略すると、起動回ごとに `plugins/log4mc/runs/<起動日時>/` を作る。`/reload` のときは、同じフォルダに続ける。
+
+`outputDir` を指定すると、起動し直しても同じフォルダに追記する。
+
+## ほかのツールから使う
+
+サーバーを管理するツールなどが、起動のたびに設定を渡せる。Java の起動時に、設定ファイルの場所をシステムプロパティで指定する。
+
+```sh
+java -Dlog4mc.config=/絶対パス/config.json -jar paper.jar
+```
+
+- `plugins/log4mc/config.json` は読まず、作りもしない
+- 書き出し先は渡す側が決める。`outputDir` がなければ、記録を始めずに理由をログに出す
+- log4mc が書くのは、`outputDir` の中の `events.jsonl`、`samples.jsonl`、`tracks.jsonl`、`recorder.json` と、一時ファイルの `recorder.json.tmp` だけ。ほかのファイルを一緒に置いてよい
+- 新しい項目を足した設定を古い log4mc に渡しても、知らない項目を無視して動く
+
+[mcfleet](https://github.com/pithos-day/mcfleet) は、この方法で log4mc を使う。
 
 ## 出来事の切り替え
 

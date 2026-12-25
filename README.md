@@ -1,7 +1,7 @@
 # log4mc
 
-サーバーの出来事とプレイヤーの行動を、起動回ごとのフォルダに JSONL で記録するプラグイン。Paper 26.4.1 で動く。
-記録だけを行い、集計や表示は [mcfleet](https://github.com/pithos-day/mcfleet) に任せる。書き込みは専用のスレッドで行い、記録できなかった行があれば数を残す。
+サーバーの出来事とプレイヤーの行動を、起動ごとのフォルダに JSONL で記録するプラグイン。Paper 26.4.1 で動く。
+書き込みは専用のスレッドで行い、記録できなかった行があれば数を残す。集計や表示はしない。
 詳しくは[ドキュメント](docs/README.md)を参照。
 
 ## インストール
@@ -19,27 +19,28 @@ cp target/log4mc.jar <サーバーのフォルダ>/plugins/
 
 ## 使い方
 
+jar を置いてサーバーを起動すると、記録が始まる。止めるには、設定の `enabled` を `false` にする。
+
+- `plugins/log4mc/config.json`: 設定。最初の起動で作られ、変更は次の起動から効く。詳しくは [docs/config.md](docs/config.md#設定ファイル)
+- `plugins/log4mc/runs/<起動日時>/`: 記録。詳しくは [docs/output.md](docs/output.md#ファイル)
+  - `events.jsonl`: 死亡、採掘、作成などの出来事
+  - `samples.jsonl`: 10 秒ごとの位置、体力、満腹度、経験値
+  - `tracks.jsonl`: 0.2 秒ごとの動き。変わったときだけ書く
+  - `recorder.json`: 記録の状態と、欠けの有無
+
+古い記録は自動では消えない。チャットの本文と IP アドレスは、設定で有効にしない限り記録しない。
+
+例:
+
 ```sh
-java -Dlog4mc.config=/絶対パス/recorder-config.json -jar paper.jar
+# 死亡の記録だけを見る
+grep '"type":"death"' plugins/log4mc/runs/*/events.jsonl
+
+# ほかのツールから、設定と書き出し先を渡して起動する
+java -Dlog4mc.config=/絶対パス/config.json -jar paper.jar
 ```
 
-- `-Dlog4mc.config` を付けなければ、何も記録しない
-
-設定ファイルに必要な項目は `outputDir` だけ。詳しくは [docs/config.md](docs/config.md#設定ファイル)
-
-```json
-{
-  "schema": 1,
-  "outputDir": "/絶対パス/runs/1"
-}
-```
-
-`outputDir` には、先に作っておいたフォルダを指定する。次の4つのファイルができる。詳しくは [docs/output.md](docs/output.md#ファイル)
-
-- `events.jsonl`: 死亡、採掘、作成などの出来事
-- `samples.jsonl`: 10 秒ごとの位置、体力、満腹度、経験値
-- `tracks.jsonl`: 0.2 秒ごとの動き。変わったときだけ書く
-- `recorder.json`: 記録の状態と、欠けの有無
+設定の渡し方は [docs/config.md](docs/config.md#ほかのツールから使う) を参照。
 
 ## 開発
 

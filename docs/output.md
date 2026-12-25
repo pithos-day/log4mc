@@ -11,7 +11,21 @@ README の「使い方」の続き。実機で取った記録が [examples](exam
 | `tracks.jsonl` | 細かい間隔で取った動き。変わったときだけ1行 |
 | `recorder.json` | 記録の状態と、欠けの有無 |
 
-JSONL は UTF-8 で、既にある行は書き換えない。同じフォルダで起動し直したときや `/reload` のときは、続きに追記する。強制終了で行の途中までしか書けていなければ、その断片を取り除き、`dropped` に数えてから続ける。
+JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き換えない。同じフォルダで起動し直したときや `/reload` のときは、続きに追記する。強制終了で行の途中までしか書けていなければ、その断片を取り除き、`dropped` に数えてから続ける。
+
+## 記録の保証
+
+- 出来事は、起きてから1秒以内にファイルへ書く。サーバーを強制終了しても、それより前の行は読める
+- 正常に停止するときは、残りを全部書いてから止まる。10 秒で書き切れなければ、残りを `dropped` に数え、`state` を `failed` にする
+- 書き込みに失敗したら、間を空けてやり直す。待っている行が上限を超えたら捨てて数え、サーバーは止めない
+- `session_start` はそのセッションのほかの行より先に、`session_end` は最後に書く。強制終了したセッションには `session_end` がない
+- ほかのプラグインが取り消した出来事は記録しない
+
+## 互換性
+
+- 行に新しい項目や種類を足すときは、`v` を変えない。読む側は、知らない項目と種類を無視する
+- 項目を消すときや、意味を変えるときは、`v` を上げる
+- `recorder.json` と設定ファイルは、同じ決まりで `schema` を使う
 
 ## 共通の項目
 
@@ -30,9 +44,36 @@ JSONL は UTF-8 で、既にある行は書き換えない。同じフォルダ�
 
 ブロックやアイテムなどの種類は `minecraft:stone` のようなキーで書く。分からない値は `null` にする。
 
-## 出来事ごとの例
+## 出来事
 
-共通の項目を除いて示す。
+| `type` | いつ | 固有の項目 |
+| --- | --- | --- |
+| `session_start` | 参加した | `firstJoin`（このワールドに初めて参加したか）、`alreadyOnline`、`ip`（設定で有効にしたときだけ） |
+| `session_end` | 退出した | `reason`、`totals` |
+| `totals` | 一定の間隔 | `totals` |
+| `death` | 死亡した | `damageType`、`messageKey`（死亡文の翻訳キー）、`message`（英語の死亡文）、`killer`、`direct`（直接当たったもの）、`weapon`、`keptInventory`、`nearby` |
+| `kill` | プレイヤーが生き物を倒した | `victim`、`weapon`、`damageType`、`byPlayer`（最後の一撃がプレイヤーのものか） |
+| `damage` | ダメージを受けた | `amount`（軽減後）、`damageType`、`attacker`、`direct`、`health`、`nearby` |
+| `attack` | 生き物にダメージを与えた | `victim`、`amount`、`damageType`、`weapon` |
+| `shoot` | 矢や雪玉などを放った | `projectile`、`weapon` |
+| `block_break` | ブロックを壊した | `block`、`tool` |
+| `block_place` | ブロックを置いた | `block` |
+| `interact` | 右クリックした | `action`（`block`、`entity`、`item`）、`hand`、`item`、`block`、`entity` |
+| `craft` | 作成、かまどの取り出し、取引 | `item`、`count`、`via` |
+| `enchant` | エンチャントテーブルで付与した | `item`、`enchants`、`requiredLevel`、`cost`（消費したレベル） |
+| `anvil` | 金床で作業した | `inputs`、`result`、`cost` |
+| `grindstone` | 砥石で作業した | `inputs`、`result` |
+| `consume` | 食べた、飲んだ | `item` |
+| `item_pickup`、`item_drop` | アイテムを拾った、捨てた | `item`、`count` |
+| `inventory_change` | 持ち物の枠が変わった。耐久値だけの変化は除く | `slot`、`from`、`to` |
+| `container_open`、`container_close` | チェストやかまどなどを開いた、閉じた | `container`、`block`、`entity` |
+| `container_change` | 入れ物の中身を動かした | `container`、`block`、`entity`、`changes` |
+| `advancement` | 進捗を達成した | `advancement`、`announced`（画面に出る進捗か） |
+| `world_change` | ディメンションを移動した | `from`、`to` |
+| `respawn` | 復活した | `reason` |
+| `chat` | チャットを送った | `message` |
+
+共通の項目を除いた例:
 
 ```json
 {"type":"session_start","firstJoin":true,"alreadyOnline":false}
@@ -66,6 +107,7 @@ JSONL は UTF-8 で、既にある行は書き換えない。同じフォルダ�
 - `session_end` の `reason`: `disconnected`、`kicked`、`timed_out`、`erroneous_state`、`server_stop`（停止）、`plugin_disable`（`/reload` など）
 - `alreadyOnline`: 記録を始めたときに、既に参加していたか。そのときの `firstJoin` は `null`
 - `totals`: セッションの開始からの累計。`distanceCm` は、サーバーの統計にある移動手段がすべて入る。ダメージはハート半分を 1 とする。途中で統計を減らされた項目は、その後 `null` になる
+- `killer`、`attacker`、`victim`: 種類（`type`）を書く。プレイヤーなら `uuid` と `name` も付ける
 - `nearby`: 周囲 16 ブロックの生き物を、近い順に 16 体まで
 - `damage` の `health`: ダメージを受ける前の体力
 - `container_change` の `delta`: 入れたら正、出したら負
@@ -90,6 +132,16 @@ JSONL は UTF-8 で、既にある行は書き換えない。同じフォルダ�
 {"type":"sample","pos":{"world":"minecraft:overworld","x":2.5,"y":-60.0,"z":7.5,"yaw":0.0,"pitch":0.0},"health":20.0,"maxHealth":20.0,"food":20,"saturation":5.0,"xpLevel":0,"xpProgress":0.0}
 ```
 
+設定の `samples.fields` で選んだ項目だけを書く。誰も参加していないときは書かない。
+
+| `fields` の値 | 書く項目 |
+| --- | --- |
+| `position` | `pos`（`yaw` と `pitch` を含む） |
+| `health` | `health`、`maxHealth` |
+| `food` | `food`、`saturation` |
+| `xp` | `xpLevel`、`xpProgress`（0〜1） |
+| `inventory` | `inventory`。例: `[{"slot":0,"item":"minecraft:stone","count":12}]`。空の枠は書かない |
+
 ## tracks.jsonl
 
 ```json
@@ -102,8 +154,30 @@ JSONL は UTF-8 で、既にある行は書き換えない。同じフォルダ�
 
 ## recorder.json
 
+記録の開始時と終了時、書き込みに失敗したとき、そのほか 30 秒ごとに更新する。
+
+```json
+{
+  "schema": 1,
+  "pluginVersion": "1.0.0",
+  "serverId": null,
+  "runId": "20261226-025859.418",
+  "instance": "5c961c380ecb",
+  "state": "closed",
+  "startedAt": "2026-12-26T02:59:17.120+09:00",
+  "updatedAt": "2026-12-26T03:10:20.518+09:00",
+  "closedAt": "2026-12-26T03:10:20.518+09:00",
+  "written": { "events": 266, "samples": 22, "tracks": 539 },
+  "dropped": { "events": 0, "samples": 0, "tracks": 0 },
+  "skippedSamples": 0,
+  "skippedTracks": 0,
+  "lastError": null
+}
+```
+
 - `state`: `recording`（記録中か、強制終了した）、`closed`（最後まで書いて終わった）、`failed`（最後まで書けなかった）
-- `written`: 各ファイルの行数。30 秒ごとに更新するので、記録中は実際より少ないことがある
+- `written`: 各ファイルの行数。記録中は実際より少ないことがある
 - `dropped`: 記録できなかった行の数。列があふれた、停止までに書けなかった、値を写し取れなかった、など
 - `skippedSamples`、`skippedTracks`: 書き込みが間に合わず、定期的な記録を飛ばした回数
+- `written`、`dropped`、`skippedSamples`、`skippedTracks` は、同じフォルダに書いた分の合計。`/reload` しても 0 に戻らない
 - `lastError`: 最後に起きた失敗。回復しても消えない
