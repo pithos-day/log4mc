@@ -14,6 +14,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.enchantments.Enchantment;
@@ -70,6 +71,29 @@ final class Describe {
         json.addProperty("y", round(location.getY(), digits));
         json.addProperty("z", round(location.getZ(), digits));
         return json;
+    }
+
+    /** 時刻、天気、目の高さの明るさ。昼夜のないディメンションでは、時刻と天気に意味がないので null にする。 */
+    static JsonObject environment(Player player) {
+        World world = player.getWorld();
+        boolean hasDays = !world.isFixedTime();
+        Block eye = player.getEyeLocation().getBlock();
+        JsonObject light = new JsonObject();
+        light.addProperty("sky", eye.getLightFromSky());
+        light.addProperty("block", eye.getLightFromBlocks());
+        JsonObject json = new JsonObject();
+        json.addProperty("time", hasDays ? world.getTime() : null);
+        json.addProperty("isDay", hasDays ? world.isDayTime() : null);
+        json.addProperty("weather", hasDays ? weather(world) : null);
+        json.add("light", light);
+        return json;
+    }
+
+    private static String weather(World world) {
+        if (!world.hasStorm()) {
+            return "clear";
+        }
+        return world.isThundering() ? "thunder" : "rain";
     }
 
     static JsonObject block(Block block) {

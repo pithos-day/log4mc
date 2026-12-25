@@ -82,6 +82,7 @@ final class PeriodicRecords {
                     body.addProperty("xpLevel", player.getLevel());
                     body.addProperty("xpProgress", Describe.round(player.getExp(), 3));
                 }
+                case ENVIRONMENT -> body.add("environment", Describe.environment(player));
                 case INVENTORY -> body.add("inventory", inventory(player));
             }
         }

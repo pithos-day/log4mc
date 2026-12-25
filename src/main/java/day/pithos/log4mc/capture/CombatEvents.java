@@ -44,6 +44,7 @@ final class CombatEvents {
             body.add("weapon", Describe.weapon(source));
             body.addProperty("keptInventory", event.getKeepInventory());
             body.add("drops", Describe.stacksWithEnchants(event.getDrops()));
+            body.add("environment", Describe.environment(player));
             body.add("nearby", nearby(player));
         });
     }

@@ -53,7 +53,7 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 | `session_start` | 参加した | `firstJoin`（このワールドに初めて参加したか）、`alreadyOnline`、`ip`（設定で有効にしたときだけ） |
 | `session_end` | 退出した | `reason`、`totals` |
 | `totals` | 一定の間隔 | `totals` |
-| `death` | 死亡した | `damageType`、`messageKey`（死亡文の翻訳キー）、`message`（英語の死亡文）、`killer`、`direct`（直接当たったもの）、`weapon`、`keptInventory`、`drops`（落とした物）、`nearby` |
+| `death` | 死亡した | `damageType`、`messageKey`（死亡文の翻訳キー）、`message`（英語の死亡文）、`killer`、`direct`（直接当たったもの）、`weapon`、`keptInventory`、`drops`（落とした物）、`environment`、`nearby` |
 | `kill` | プレイヤーが生き物を倒した | `victim`、`weapon`、`damageType`、`byPlayer`（最後の一撃がプレイヤーのものか） |
 | `damage` | ダメージを受けた | `amount`（軽減後）、`damageType`、`attacker`、`direct`、`health`、`nearby` |
 | `attack` | 生き物にダメージを与えた | `victim`、`amount`、`damageType`、`weapon` |
@@ -85,7 +85,7 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 {"type":"session_start","firstJoin":true,"alreadyOnline":false}
 {"type":"session_end","reason":"disconnected","totals":{"playTicks":2343,"distanceCm":{"walk":3806,"sprint":18433},"damageDealt":11.0,"damageTaken":0.0,"mobKills":0,"playerKills":1,"deaths":1}}
 {"type":"totals","totals":{"playTicks":164,"distanceCm":{"walk":63,"sprint":0},"damageDealt":0.0,"damageTaken":0.0,"mobKills":0,"playerKills":0,"deaths":0}}
-{"type":"death","damageType":"minecraft:arrow","messageKey":"death.attack.arrow","message":"Kai was shot by Skeleton","killer":{"type":"minecraft:skeleton"},"direct":"minecraft:arrow","weapon":"minecraft:bow","keptInventory":false,"drops":[{"item":"minecraft:iron_pickaxe","count":1,"enchants":{"minecraft:unbreaking":1}},{"item":"minecraft:oak_planks","count":12,"enchants":{}}],"nearby":[{"type":"minecraft:skeleton","x":31.061,"y":-59.035,"z":1.51,"health":15.41}]}
+{"type":"death","damageType":"minecraft:arrow","messageKey":"death.attack.arrow","message":"Kai was shot by Skeleton","killer":{"type":"minecraft:skeleton"},"direct":"minecraft:arrow","weapon":"minecraft:bow","keptInventory":false,"drops":[{"item":"minecraft:iron_pickaxe","count":1,"enchants":{"minecraft:unbreaking":1}},{"item":"minecraft:oak_planks","count":12,"enchants":{}}],"environment":{"time":15230,"isDay":false,"weather":"clear","light":{"sky":15,"block":0}},"nearby":[{"type":"minecraft:skeleton","x":31.061,"y":-59.035,"z":1.51,"health":15.41}]}
 {"type":"kill","victim":{"type":"minecraft:cow"},"weapon":"minecraft:bow","damageType":"minecraft:arrow","byPlayer":true}
 {"type":"damage","amount":1.0,"damageType":"minecraft:on_fire","attacker":null,"direct":null,"health":6.17,"nearby":[]}
 {"type":"attack","victim":{"type":"minecraft:pig"},"amount":1.0,"damageType":"minecraft:player_attack","weapon":null}
@@ -119,6 +119,12 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 - `totals`: セッションの開始からの累計。`distanceCm` は、サーバーの統計にある移動手段がすべて入る。ダメージはハート半分を 1 とする。途中で統計を減らされた項目は、その後 `null` になる
 - `killer`、`attacker`、`victim`、`entity`、`causer`: 種類（`type`）を書く。プレイヤーなら `uuid` と `name` も付ける
 - `drops`: 持ち物の枠ごとに書く。何も落とさなければ `[]`。落ちずに消える物（「消滅の呪い」が付いた物）と、シュルカーボックスなどの中身は含まない。死亡時に落とした物は、`item_drop` には書かない
+- `environment`: 周りの様子
+  - `time`: 0〜23999 の時刻。0 が朝、6000 が正午、18000 が真夜中
+  - `isDay`: 空が明るいか。日中でも、雷雨で暗ければ `false`
+  - `weather`: `clear`、`rain`、`thunder`。雨の降らないバイオームでも、ワールドの天気を書く
+  - `light`: 目の高さの明るさ（0〜15）。`sky` は空から届く分で、夜でも下がらない。`block` は松明などの分
+  - ネザーのように昼夜のないディメンションでは、`time`、`isDay`、`weather` が `null`
 - `nearby`: 周囲 16 ブロックの生き物を、近い順に 16 体まで。設定で記録しないスペクテイターは入れない
 - `causer`: TNT やクリーパーに着火した相手、エンドクリスタルを攻撃した相手、飛び道具を放った相手。分からなければ `null`
 - `explosion`: 1回の爆発を1行にする。ベッドやリスポーンアンカーが爆発したときは `entity` が `null` になり、爆発したもの自体は `block` にだけ書く。ほかのプラグインが起こした爆発では、両方とも `null` になることがある
@@ -142,7 +148,7 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 ## samples.jsonl
 
 ```json
-{"type":"sample","pos":{"world":"minecraft:overworld","x":2.5,"y":-60.0,"z":7.5,"yaw":0.0,"pitch":0.0},"health":20.0,"maxHealth":20.0,"food":20,"saturation":5.0,"xpLevel":0,"xpProgress":0.0}
+{"type":"sample","pos":{"world":"minecraft:overworld","x":2.5,"y":-60.0,"z":7.5,"yaw":0.0,"pitch":0.0},"health":20.0,"maxHealth":20.0,"food":20,"saturation":5.0,"xpLevel":0,"xpProgress":0.0,"environment":{"time":1204,"isDay":true,"weather":"clear","light":{"sky":15,"block":0}}}
 ```
 
 設定の `samples.fields` で選んだ項目だけを書く。誰も参加していないときは書かない。
@@ -153,6 +159,7 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 | `health` | `health`、`maxHealth` |
 | `food` | `food`、`saturation` |
 | `xp` | `xpLevel`、`xpProgress`（0〜1） |
+| `environment` | `environment`。中身は[出来事](#出来事)の `death` と同じ |
 | `inventory` | `inventory`。例: `[{"slot":0,"item":"minecraft:stone","count":12}]`。空の枠は書かない |
 
 ## tracks.jsonl

@@ -16,7 +16,7 @@ README の「使い方」の続き。
 | `runId` | 起動ごとのフォルダの名前 | 起動回を見分けるための文字列。`recorder.json` にそのまま書く。`outputDir` を指定したときの既定値は `null` |
 | `events.<種類>` | 下の表 | `false` にした種類は記録しない |
 | `samples.intervalSec` | `10` | `samples.jsonl` の間隔（秒）。`0` なら書かない |
-| `samples.fields` | `["position", "health", "food", "xp"]` | `samples.jsonl` に入れる項目。`inventory` も選べる |
+| `samples.fields` | `["position", "health", "food", "xp", "environment"]` | `samples.jsonl` に入れる項目。`inventory` も選べる |
 | `tracks.intervalTicks` | `4` | `tracks.jsonl` の間隔（tick）。`0` なら書かない |
 | `totals.intervalSec` | `60` | 累計を書く間隔（秒）。`0` なら、退出したときだけ書く |
 | `privacy.ip` | `false` | `true` なら、`session_start` に IP アドレスを書く |

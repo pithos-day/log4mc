@@ -24,7 +24,7 @@ jar を置いてサーバーを起動すると、記録が始まる。止める�
 - `plugins/log4mc/config.json`: 設定。最初の起動で作られ、変更は次の起動から効く。詳しくは [docs/config.md](docs/config.md#設定ファイル)
 - `plugins/log4mc/runs/<起動日時>/`: 記録。詳しくは [docs/output.md](docs/output.md#ファイル)
   - `events.jsonl`: 死亡、採掘、作成、爆発、延焼などの出来事
-  - `samples.jsonl`: 10 秒ごとの位置、体力、満腹度、経験値
+  - `samples.jsonl`: 10 秒ごとの位置、体力、満腹度、経験値、周りの明るさや時刻
   - `tracks.jsonl`: 0.2 秒ごとの動き。変わったときだけ書く
   - `recorder.json`: 記録の状態と、欠けの有無
 

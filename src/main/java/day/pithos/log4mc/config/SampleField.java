@@ -8,6 +8,7 @@ public enum SampleField {
     HEALTH,
     FOOD,
     XP,
+    ENVIRONMENT,
     INVENTORY;
 
     public String key() {

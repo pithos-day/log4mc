@@ -135,7 +135,7 @@ public final class ConfigParser {
     private Set<SampleField> sampleFields(Section samples) throws ConfigException {
         JsonElement value = samples.take("fields");
         if (value == null) {
-            return EnumSet.of(SampleField.POSITION, SampleField.HEALTH, SampleField.FOOD, SampleField.XP);
+            return EnumSet.complementOf(EnumSet.of(SampleField.INVENTORY));
         }
         if (!(value instanceof JsonArray array)) {
             throw new ConfigException("samples.fields は文字列の配列で指定してください: " + value);

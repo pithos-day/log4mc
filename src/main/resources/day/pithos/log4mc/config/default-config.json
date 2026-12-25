@@ -32,7 +32,7 @@
   },
   "samples": {
     "intervalSec": 10,
-    "fields": ["position", "health", "food", "xp"]
+    "fields": ["position", "health", "food", "xp", "environment"]
   },
   "tracks": {
     "intervalTicks": 4
