@@ -110,6 +110,17 @@ final class Describe {
         return json;
     }
 
+    /** 空の枠を除いた一覧。 */
+    static JsonArray stacksWithEnchants(List<ItemStack> items) {
+        JsonArray json = new JsonArray();
+        for (ItemStack item : items) {
+            if (item != null && !item.isEmpty()) {
+                json.add(stackWithEnchants(item));
+            }
+        }
+        return json;
+    }
+
     static JsonObject enchants(Map<Enchantment, Integer> enchants) {
         JsonObject json = new JsonObject();
         enchants.forEach((enchant, level) -> json.addProperty(enchant.getKey().toString(), level));

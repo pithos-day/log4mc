@@ -42,6 +42,7 @@ final class CombatEvents {
             body.addProperty("direct", Describe.entityKey(source.getDirectEntity()));
             body.add("weapon", Describe.weapon(source));
             body.addProperty("keptInventory", event.getKeepInventory());
+            body.add("drops", Describe.stacksWithEnchants(event.getDrops()));
             body.add("nearby", Describe.nearby(player));
         });
     }
