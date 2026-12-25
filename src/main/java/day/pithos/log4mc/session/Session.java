@@ -5,10 +5,14 @@ import java.util.UUID;
 
 /** 1人のプレイヤーの、参加から退出まで。 */
 public final class Session {
+    /** 外から知らされた、今している行動。 */
+    public record Activity(String name, int startTick) {}
+
     private final String id = Ids.random();
     private final JsonObject player = new JsonObject();
     private final SessionTotals totals;
     private Object lastTrack;
+    private Activity activity;
 
     public Session(UUID uuid, String name, SessionTotals totals) {
         this.totals = totals;
@@ -27,6 +31,15 @@ public final class Session {
 
     public SessionTotals totals() {
         return totals;
+    }
+
+    /** 知らされていなければ null。 */
+    public Activity activity() {
+        return activity;
+    }
+
+    public void setActivity(Activity activity) {
+        this.activity = activity;
     }
 
     /**

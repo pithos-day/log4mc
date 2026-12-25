@@ -36,7 +36,7 @@ public final class Capture {
 
     /** スペクテイターを記録しないときも書く。記録が途切れた区間と、観戦中の操作ではない出来事が分かるようにする。 */
     private static final Set<String> KEPT_FOR_SPECTATORS =
-            Set.of("session_start", "session_end", "gamemode_change", "death", "chat");
+            Set.of("session_start", "session_end", "gamemode_change", "death", "chat", "mark", "activity");
 
     private final Plugin plugin;
     private final RecorderConfig config;
@@ -50,6 +50,7 @@ public final class Capture {
     private final List<Consumer<Player>> sessionClosers = new ArrayList<>();
     private boolean settleScheduled;
     private final SessionEvents sessionEvents;
+    private final Notes notes;
 
     public Capture(Plugin plugin, RecorderConfig config, RecordWriter writer, RecorderLog log) {
         this.plugin = plugin;
@@ -57,6 +58,7 @@ public final class Capture {
         this.writer = writer;
         this.log = log;
         this.sessionEvents = new SessionEvents(this);
+        this.notes = new Notes(this);
     }
 
     public void start() {
@@ -70,6 +72,8 @@ public final class Capture {
         new InventoryEvents(this).register();
         new PeriodicRecords(this).register();
         new LoadEvents(this).register();
+        // ほかの処理が最後に書く行にも行動を付けるため、行動を終わらせるのは最後にする
+        notes.register();
         // 読み込み直されたときは、既に参加しているプレイヤーがいる
         Bukkit.getOnlinePlayers().forEach(player -> guard("session_start", () -> sessionEvents.begin(player, true)));
     }
@@ -79,6 +83,15 @@ public final class Capture {
         for (Player player : List.copyOf(Bukkit.getOnlinePlayers())) {
             guard("session_end", () -> sessionEvents.end(player, reason));
         }
+    }
+
+    /**
+     * コマンドで渡された内容を書く。
+     *
+     * @throws IllegalArgumentException 書き込めない理由。メッセージは、そのまま返答にできる
+     */
+    public void note(String[] args) {
+        notes.write(Note.parse(args));
     }
 
     RecorderConfig config() {
@@ -190,6 +203,9 @@ public final class Capture {
         body.add("player", session.player());
         body.addProperty("session", session.id());
         body.addProperty("gamemode", Describe.lower(player.getGameMode()));
+        if (session.activity() != null) {
+            body.addProperty("activity", session.activity().name());
+        }
         return new Draft(Instant.now(), Bukkit.getCurrentTick(), type, body);
     }
 

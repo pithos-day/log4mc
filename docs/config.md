@@ -82,6 +82,7 @@ java -Dlog4mc.config=/絶対パス/config.json -jar paper.jar
 | `explosion`、`block_burn`、`entity_block_break` | 同じ名前 |
 | `craft`、`enchant`、`anvil`、`grindstone`、`consume` | 同じ名前 |
 | `item_pickup`、`item_drop`、`inventory_change` | 同じ名前 |
+| `mark`、`activity` | 同じ名前。[コマンド](#目印と行動を書き込む)で書き込んだもの |
 | `advancement`、`gamemode_change`、`world_change`、`respawn`、`chat` | 同じ名前 |
 
 ## スペクテイター
@@ -94,11 +95,35 @@ java -Dlog4mc.config=/絶対パス/config.json -jar paper.jar
 
 ほかのプレイヤーの行の `nearby` にも、スペクテイターを入れない。
 
+## 目印と行動を書き込む
+
+Bot を動かすプログラムなどが、サーバーのコンソールや RCON から、記録に書き込める。ゲーム内では OP（権限 `log4mc.write`）だけが使える。
+
+```
+log4mc mark <プレイヤー> <ラベル> [JSON のオブジェクト]
+log4mc activity <プレイヤー> <行動の名前>
+log4mc activity <プレイヤー> -
+```
+
+- `mark`: 目印を1行書く。計画の失敗のように、記録から分からないことを残せる
+- `activity`: 今している行動を知らせる。`-` で終わるまで、その人の `events.jsonl` と `samples.jsonl` の行に `activity` が付く
+- ラベルと行動の名前は、空白を含まない 64 文字まで
+- JSON の中でも、続いた空白は1つにまとまる。残すときは `\u0020` と書く
+- 参加しているプレイヤーにだけ書き込める。行動は、退出すると終わる
+- 書き込めなかったときの返答は `記録できません:` で始まる
+
+例:
+
+```
+log4mc mark Kai plan_failed {"goal":"iron_pickaxe","reason":"鉄が見つからない"}
+log4mc activity Kai hunt
+```
+
 ## プライバシー
 
 次のものは、設定にかかわらず記録しない。
 
-- プレイヤーが打ったコマンド
+- プレイヤーが打ったコマンド（`/log4mc` で書き込んだ内容は除く）
 - 看板や本の文章、アイテムに付けた名前
 
 ただし、死亡文（`death` の `message`）には、武器に付けた名前が入ることがある。

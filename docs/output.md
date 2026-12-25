@@ -42,6 +42,7 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 | `seq` | `instance` の中で、ファイルごとに 1 から増える番号。捨てた行の番号は飛ぶ |
 | `at`、`tick` | 起きた時刻。クリックの結果を待ってから書く行があるので、`seq` の順と前後することがある |
 | `type` | 行の種類 |
+| `activity` | している行動。コマンドで知らされている間だけ付く |
 | `player`、`session`、`gamemode`、`pos` | 誰が、どのセッションで、どこにいたか。`tracks.jsonl` は `session` と `pos` だけ。`explosion`、`block_burn`、`entity_block_break` は `pos`（起きた場所）だけ。`server_load` はどれもない |
 
 ブロックやアイテムなどの種類は `minecraft:stone` のようなキーで書く。分からない値は `null` にする。
@@ -80,6 +81,8 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 | `world_change` | ディメンションを移動した | `from`、`to` |
 | `respawn` | 復活した | `reason` |
 | `chat` | チャットを送った | `message` |
+| `mark` | [コマンド](config.md#目印と行動を書き込む)で目印を書き込んだ | `label`、`data`（付けた JSON。なければ `null`） |
+| `activity` | コマンドで行動を切り替えた | `from`、`to`、`ticks`（`from` を続けていた長さ） |
 | `server_load` | 一定の間隔。誰も参加していないときは書かない | `tps`、`mspt`、`slowTicks`、`players`（人数） |
 
 共通の項目を除いた例:
@@ -118,6 +121,8 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 {"type":"world_change","from":"minecraft:overworld","to":"minecraft:the_nether"}
 {"type":"respawn","reason":"death"}
 {"type":"chat","message":"こんにちは"}
+{"type":"mark","label":"plan_failed","data":{"goal":"iron_pickaxe","reason":"鉄が見つからない"}}
+{"type":"activity","from":"hunt","to":"cook","ticks":812}
 {"type":"server_load","tps":20.0,"mspt":{"avg":3.21,"p95":5.8,"max":14.02},"slowTicks":0,"players":4}
 ```
 
@@ -146,6 +151,7 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 - `block_break_abort` の `reason`: `aborted`（やめた）、`switched`（やめたと伝えずに、別のブロックを掘り始めた）、`death`、`session_end`
 - `block_break_abort` の `ticks`: 掘っていた長さ。やめたことが伝わらないまま時間が過ぎても、掘り終わるはずの長さまでしか数えない
 - `container_change` の `delta`: 入れたら正、出したら負
+- `activity`: 何もしていなければ、`from` や `to` は `null`。退出したときは、`session_end` の前に `to` が `null` の行を書く。共通の項目の `activity` は `from` と同じ
 - `server_load`: 前の行からの負荷。`tps` は1秒あたりの tick の数で、20 が正常。`mspt` は 1 tick の処理にかかったミリ秒の平均（`avg`）、95 パーセンタイル（`p95`）、最大（`max`）。`slowTicks` は 50 ミリ秒を超えた tick の数
 - `respawn` の `pos`: 復活した場所。別のディメンションで復活したときは、先に `world_change` も書く
 

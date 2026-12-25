@@ -40,9 +40,12 @@ zgrep '"type":"death"' plugins/log4mc/runs/*/events.jsonl*
 
 # ほかのツールから、設定と書き出し先を渡して起動する
 java -Dlog4mc.config=/絶対パス/config.json -jar paper.jar
+
+# Bot の行動を、記録に書き込む（サーバーのコンソールや RCON から）
+log4mc activity Kai hunt
 ```
 
-設定の渡し方は [docs/config.md](docs/config.md#ほかのツールから使う) を参照。
+コマンドは [docs/config.md](docs/config.md#目印と行動を書き込む)、設定の渡し方は [docs/config.md](docs/config.md#ほかのツールから使う) を参照。
 
 ## 開発
 

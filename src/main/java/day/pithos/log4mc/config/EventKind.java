@@ -31,7 +31,9 @@ public enum EventKind {
     ITEM_PICKUP,
     ITEM_DROP,
     INVENTORY_CHANGE,
-    CONTAINER;
+    CONTAINER,
+    MARK,
+    ACTIVITY;
 
     private final boolean enabledByDefault;
 

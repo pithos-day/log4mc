@@ -3,3 +3,11 @@ version: "${project.version}"
 main: day.pithos.log4mc.Log4mcPlugin
 api-version: "26.4"
 description: サーバーの出来事とプレイヤーの行動を JSONL に記録する
+commands:
+  log4mc:
+    description: プレイヤーの記録に、目印と行動の名前を書き込む
+    permission: log4mc.write
+permissions:
+  log4mc.write:
+    description: /log4mc で記録に書き込める
+    default: op

@@ -4,13 +4,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
-import com.google.gson.Strictness;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonToken;
 import java.io.IOException;
-import java.io.StringReader;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
@@ -46,18 +41,10 @@ public final class ConfigParser {
     }
 
     private static JsonObject parseObject(String text) throws ConfigException {
-        try (JsonReader reader = new JsonReader(new StringReader(text))) {
-            reader.setStrictness(Strictness.STRICT);
-            JsonElement root = JsonParser.parseReader(reader);
-            if (reader.peek() != JsonToken.END_DOCUMENT) {
-                throw new ConfigException("設定ファイルの JSON の後に、余分な内容があります");
-            }
-            if (!root.isJsonObject()) {
-                throw new ConfigException("設定ファイルの中身が JSON のオブジェクトではありません");
-            }
-            return root.getAsJsonObject();
-        } catch (IOException | JsonParseException e) {
-            throw new ConfigException("設定ファイルの JSON が壊れています: " + e.getMessage());
+        try {
+            return StrictJson.object(text);
+        } catch (JsonParseException e) {
+            throw new ConfigException("設定ファイルの" + e.getMessage());
         }
     }
 

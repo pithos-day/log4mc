@@ -13,6 +13,8 @@ import java.lang.management.ManagementFactory;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /** 設定に従って記録を始め、止まるときに書き切る。 */
@@ -72,6 +74,21 @@ public final class Log4mcPlugin extends JavaPlugin {
         }
         Instant serverStartedAt = Instant.ofEpochMilli(ManagementFactory.getRuntimeMXBean().getStartTime());
         return ConfigLoader.loadOwn(getDataPath(), serverStartedAt);
+    }
+
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (capture == null) {
+            sender.sendMessage("記録できません: 記録が動いていません");
+            return true;
+        }
+        try {
+            capture.note(args);
+            sender.sendMessage("記録しました");
+        } catch (IllegalArgumentException e) {
+            sender.sendMessage("記録できません: " + e.getMessage());
+        }
+        return true;
     }
 
     @Override

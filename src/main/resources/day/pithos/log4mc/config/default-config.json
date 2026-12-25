@@ -30,7 +30,9 @@
     "item_pickup": true,
     "item_drop": true,
     "inventory_change": true,
-    "container": true
+    "container": true,
+    "mark": true,
+    "activity": true
   },
   "samples": {
     "intervalSec": 10,
