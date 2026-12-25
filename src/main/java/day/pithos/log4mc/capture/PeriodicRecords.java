@@ -51,16 +51,15 @@ final class PeriodicRecords {
             return;
         }
         for (Player player : players) {
-            Capture.Draft draft = capture.draft(player, "sample");
+            Capture.Draft draft = capture.draftWithoutPosition(player, "sample");
             if (draft != null) {
                 addFields(draft.body(), player);
-                capture.writer().write(RecordFile.SAMPLES, draft.at(), draft.tick(), draft.type(), draft.body());
+                capture.write(RecordFile.SAMPLES, draft);
             }
         }
     }
 
     private void addFields(JsonObject body, Player player) {
-        body.remove("pos");
         for (SampleField field : capture.config().sampleFields()) {
             switch (field) {
                 case POSITION -> {

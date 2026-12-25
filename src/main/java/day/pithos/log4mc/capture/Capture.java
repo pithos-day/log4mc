@@ -144,6 +144,15 @@ public final class Capture {
 
     /** プレイヤーに共通の項目だけを写した行を作る。セッションの外なら null。 */
     Draft draft(Player player, String type) {
+        Draft draft = draftWithoutPosition(player, type);
+        if (draft != null) {
+            draft.body().add("pos", Describe.position(player.getLocation()));
+        }
+        return draft;
+    }
+
+    /** 位置を別の形で書くか、書かない行のために、{@code pos} を除いて作る。 */
+    Draft draftWithoutPosition(Player player, String type) {
         Session session = sessions.get(player.getUniqueId());
         if (session == null) {
             return null;
@@ -152,12 +161,20 @@ public final class Capture {
         body.add("player", session.player());
         body.addProperty("session", session.id());
         body.addProperty("gamemode", Describe.lower(player.getGameMode()));
-        body.add("pos", Describe.position(player.getLocation()));
         return new Draft(Instant.now(), Bukkit.getCurrentTick(), type, body);
     }
 
     void write(Draft draft) {
-        writer.write(RecordFile.EVENTS, draft.at(), draft.tick(), draft.type(), draft.body());
+        write(RecordFile.EVENTS, draft);
+    }
+
+    void write(RecordFile file, Draft draft) {
+        writer.write(file, draft.at(), draft.tick(), draft.type(), draft.body());
+    }
+
+    /** ほかの行が意味を持つために欠かせない出来事を書く。 */
+    void writeEssential(Draft draft) {
+        writer.writeEssential(RecordFile.EVENTS, draft.at(), draft.tick(), draft.type(), draft.body());
     }
 
     /** その場で全部の項目が分かる出来事を書く。 */

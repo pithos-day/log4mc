@@ -3,7 +3,6 @@ package day.pithos.log4mc.capture;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import day.pithos.log4mc.config.EventKind;
-import day.pithos.log4mc.output.RecordFile;
 import day.pithos.log4mc.session.Session;
 import day.pithos.log4mc.session.SessionTotals;
 import java.net.InetSocketAddress;
@@ -67,7 +66,7 @@ final class SessionEvents {
             body.addProperty("ip",
                     address == null || address.getAddress() == null ? null : address.getAddress().getHostAddress());
         }
-        writeEssential(draft);
+        writeIfEnabled(draft);
     }
 
     void end(Player player, String reason) {
@@ -78,12 +77,12 @@ final class SessionEvents {
         draft.body().addProperty("reason", reason);
         draft.body().add("totals", totals(player));
         capture.sessions().remove(player.getUniqueId());
-        writeEssential(draft);
+        writeIfEnabled(draft);
     }
 
-    private void writeEssential(Capture.Draft draft) {
+    private void writeIfEnabled(Capture.Draft draft) {
         if (capture.config().records(EventKind.SESSION)) {
-            capture.writer().writeEssential(RecordFile.EVENTS, draft.at(), draft.tick(), draft.type(), draft.body());
+            capture.writeEssential(draft);
         }
     }
 
