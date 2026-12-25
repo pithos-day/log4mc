@@ -51,7 +51,7 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 
 | `type` | いつ | 固有の項目 |
 | --- | --- | --- |
-| `session_start` | 参加した | `firstJoin`（このワールドに初めて参加したか）、`alreadyOnline`、`ip`（設定で有効にしたときだけ） |
+| `session_start` | 参加した | `firstJoin`（このワールドに初めて参加したか）、`alreadyOnline`、`inventory`（そのときの持ち物）、`ip`（設定で有効にしたときだけ） |
 | `session_end` | 退出した | `reason`、`totals` |
 | `totals` | 一定の間隔 | `totals` |
 | `death` | 死亡した | `damageType`、`messageKey`（死亡文の翻訳キー）、`message`（英語の死亡文）、`killer`、`direct`（直接当たったもの）、`weapon`、`keptInventory`、`drops`（落とした物）、`environment`、`nearby` |
@@ -88,7 +88,7 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 共通の項目を除いた例:
 
 ```json
-{"type":"session_start","firstJoin":true,"alreadyOnline":false}
+{"type":"session_start","firstJoin":false,"alreadyOnline":false,"inventory":[{"slot":0,"item":"minecraft:iron_pickaxe","count":1},{"slot":9,"item":"minecraft:oak_planks","count":12}]}
 {"type":"session_end","reason":"disconnected","totals":{"playTicks":2343,"distanceCm":{"walk":3806,"sprint":18433},"damageDealt":11.0,"damageTaken":0.0,"mobKills":0,"playerKills":1,"deaths":1}}
 {"type":"totals","totals":{"playTicks":164,"distanceCm":{"walk":63,"sprint":0},"damageDealt":0.0,"damageTaken":0.0,"mobKills":0,"playerKills":0,"deaths":0}}
 {"type":"death","damageType":"minecraft:arrow","messageKey":"death.attack.arrow","message":"Kai was shot by Skeleton","killer":{"type":"minecraft:skeleton"},"direct":"minecraft:arrow","weapon":"minecraft:bow","keptInventory":false,"drops":[{"item":"minecraft:iron_pickaxe","count":1,"enchants":{"minecraft:unbreaking":1}},{"item":"minecraft:oak_planks","count":12,"enchants":{}}],"environment":{"time":15230,"isDay":false,"weather":"clear","light":{"sky":15,"block":0}},"nearby":[{"type":"minecraft:skeleton","x":31.061,"y":-59.035,"z":1.51,"health":15.41}]}
@@ -128,6 +128,7 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 
 - `session_end` の `reason`: `disconnected`、`kicked`、`timed_out`、`erroneous_state`、`server_stop`（停止）、`plugin_disable`（`/reload` など）
 - `alreadyOnline`: 記録を始めたときに、既に参加していたか。そのときの `firstJoin` は `null`
+- `inventory`: 参加したときの持ち物。続く `inventory_change` を順に当てはめると、その時々の持ち物が分かる。`slot` は 0〜8 がホットバー、9〜35 がインベントリ、36〜39 が足から頭までの防具、40 がオフハンド。空の枠は書かない
 - `totals`: セッションの開始からの累計。`distanceCm` は、サーバーの統計にある移動手段がすべて入る。ダメージはハート半分を 1 とする。途中で統計を減らされた項目は、その後 `null` になる
 - `killer`、`attacker`、`victim`、`entity`、`causer`: 種類（`type`）を書く。プレイヤーなら `uuid` と `name` も付ける
 - `drops`: 持ち物の枠ごとに書く。何も落とさなければ `[]`。落ちずに消える物（「消滅の呪い」が付いた物）と、シュルカーボックスなどの中身は含まない。死亡時に落とした物は、`item_drop` には書かない

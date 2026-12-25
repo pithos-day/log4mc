@@ -16,7 +16,6 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 
 /** 一定の間隔で調べる、状態と動き。 */
 final class PeriodicRecords {
@@ -83,23 +82,9 @@ final class PeriodicRecords {
                     body.addProperty("xpProgress", Describe.round(player.getExp(), 3));
                 }
                 case ENVIRONMENT -> body.add("environment", Describe.environment(player));
-                case INVENTORY -> body.add("inventory", inventory(player));
+                case INVENTORY -> body.add("inventory", Describe.inventory(player));
             }
         }
-    }
-
-    private static JsonArray inventory(Player player) {
-        JsonArray json = new JsonArray();
-        ItemStack[] contents = player.getInventory().getContents();
-        for (int slot = 0; slot < contents.length; slot++) {
-            if (Describe.stack(contents[slot]) instanceof JsonObject stack) {
-                JsonObject entry = new JsonObject();
-                entry.addProperty("slot", slot);
-                stack.asMap().forEach(entry::add);
-                json.add(entry);
-            }
-        }
-        return json;
     }
 
     private void tracks() {

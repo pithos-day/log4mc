@@ -61,6 +61,7 @@ final class SessionEvents {
             body.addProperty("firstJoin", !player.hasPlayedBefore());
         }
         body.addProperty("alreadyOnline", alreadyOnline);
+        body.add("inventory", Describe.inventory(player));
         if (capture.config().recordIp()) {
             InetSocketAddress address = player.getAddress();
             body.addProperty("ip",

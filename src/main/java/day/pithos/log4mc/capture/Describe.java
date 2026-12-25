@@ -157,6 +157,21 @@ final class Describe {
         return json;
     }
 
+    /** 持ち物を枠ごとに並べる。防具とオフハンドも含み、空の枠は除く。 */
+    static JsonArray inventory(Player player) {
+        JsonArray json = new JsonArray();
+        ItemStack[] contents = player.getInventory().getContents();
+        for (int slot = 0; slot < contents.length; slot++) {
+            if (stack(contents[slot]) instanceof JsonObject item) {
+                JsonObject entry = new JsonObject();
+                entry.addProperty("slot", slot);
+                item.asMap().forEach(entry::add);
+                json.add(entry);
+            }
+        }
+        return json;
+    }
+
     static JsonObject enchants(Map<Enchantment, Integer> enchants) {
         JsonObject json = new JsonObject();
         enchants.forEach((enchant, level) -> json.addProperty(enchant.getKey().toString(), level));
