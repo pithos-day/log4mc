@@ -68,6 +68,7 @@ public final class ConfigParser {
             throw new ConfigException("対応していない schema です: " + schema + "（対応しているのは " + RecorderConfig.SCHEMA + "）");
         }
 
+        boolean enabled = root.bool("enabled", true);
         String serverId = root.string("serverId");
         String runId = root.string("runId");
         Path outputDir = outputDir(root.string("outputDir"));
@@ -102,13 +103,13 @@ public final class ConfigParser {
         List<String> warnings = unknown.isEmpty()
                 ? List.of()
                 : List.of("設定に知らない項目があるため、無視します: " + String.join(", ", unknown));
-        return new RecorderConfig(serverId, runId, outputDir, Collections.unmodifiableSet(events), sampleInterval,
-                Collections.unmodifiableSet(fields), trackInterval, totalsInterval, recordIp, warnings);
+        return new RecorderConfig(enabled, serverId, runId, outputDir, Collections.unmodifiableSet(events),
+                sampleInterval, Collections.unmodifiableSet(fields), trackInterval, totalsInterval, recordIp, warnings);
     }
 
     private static Path outputDir(String text) throws ConfigException {
         if (text == null) {
-            throw new ConfigException("設定に outputDir がありません");
+            return null;
         }
         try {
             Path path = Path.of(text);

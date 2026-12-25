@@ -2,17 +2,19 @@ package day.pithos.log4mc;
 
 import day.pithos.log4mc.capture.Capture;
 import day.pithos.log4mc.config.ConfigException;
-import day.pithos.log4mc.config.ConfigParser;
+import day.pithos.log4mc.config.ConfigLoader;
 import day.pithos.log4mc.config.RecorderConfig;
 import day.pithos.log4mc.output.RecordWriter;
 import day.pithos.log4mc.output.RecorderInfo;
 import day.pithos.log4mc.output.RecorderLog;
 import day.pithos.log4mc.session.Ids;
+import java.lang.management.ManagementFactory;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.time.Instant;
 import org.bukkit.plugin.java.JavaPlugin;
 
-/** 設定の場所を受け取ったときだけ、記録を始める。 */
+/** 設定に従って記録を始め、止まるときに書き切る。 */
 public final class Log4mcPlugin extends JavaPlugin {
     private static final String CONFIG_PROPERTY = "log4mc.config";
     private static final Duration CLOSE_LIMIT = Duration.ofSeconds(10);
@@ -22,19 +24,18 @@ public final class Log4mcPlugin extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        String configPath = System.getProperty(CONFIG_PROPERTY);
-        if (configPath == null || configPath.isBlank()) {
-            getSLF4JLogger().info("-D{} が指定されていないため、記録しません", CONFIG_PROPERTY);
-            return;
-        }
         RecorderConfig config;
         try {
-            config = ConfigParser.read(Path.of(configPath));
+            config = loadConfig();
         } catch (ConfigException | IllegalArgumentException e) {
             getSLF4JLogger().error("記録を始められません: {}", e.getMessage());
             return;
         }
         config.warnings().forEach(getSLF4JLogger()::warn);
+        if (!config.enabled()) {
+            getSLF4JLogger().info("設定の enabled が false のため、記録しません");
+            return;
+        }
 
         RecorderLog log = new RecorderLog() {
             @Override
@@ -53,6 +54,16 @@ public final class Log4mcPlugin extends JavaPlugin {
         writer.start();
         capture = new Capture(this, config, writer, log);
         capture.start();
+    }
+
+    /** 起動時に渡された設定があればそれを、なければプラグインのフォルダの設定を使う。 */
+    private RecorderConfig loadConfig() throws ConfigException {
+        String given = System.getProperty(CONFIG_PROPERTY);
+        if (given != null && !given.isBlank()) {
+            return ConfigLoader.loadGiven(Path.of(given));
+        }
+        Instant serverStartedAt = Instant.ofEpochMilli(ManagementFactory.getRuntimeMXBean().getStartTime());
+        return ConfigLoader.loadOwn(getDataPath(), serverStartedAt);
     }
 
     @Override

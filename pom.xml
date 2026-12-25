@@ -38,7 +38,7 @@
     </dependencies>
 
     <build>
-        <!-- mcfleet のプリセットが場所で指すため、版を入れない -->
+        <!-- 版を上げても置き場所の指定が変わらないように、版を入れない -->
         <finalName>log4mc</finalName>
         <resources>
             <resource>

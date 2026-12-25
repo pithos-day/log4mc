@@ -17,8 +17,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 class ConfigParserTest {
     @Test
     void 省略された項目は既定値になる() throws ConfigException {
-        RecorderConfig config = ConfigParser.parse("{\"outputDir\":\"/runs/a\"}");
-        assertEquals(Path.of("/runs/a"), config.outputDir());
+        RecorderConfig config = ConfigParser.parse("{}");
+        assertTrue(config.enabled());
+        assertNull(config.outputDir());
         assertNull(config.runId());
         assertEquals(EnumSet.complementOf(EnumSet.of(EventKind.CHAT)), config.events());
         assertEquals(10, config.sampleIntervalSec());
@@ -32,10 +33,11 @@ class ConfigParserTest {
     @Test
     void 指定した値を読む() throws ConfigException {
         RecorderConfig config = ConfigParser.parse("""
-                {"schema":1,"serverId":"s","runId":"r","outputDir":"/runs/日本語",
+                {"schema":1,"enabled":false,"serverId":"s","runId":"r","outputDir":"/runs/日本語",
                  "events":{"chat":true,"death":false},
                  "samples":{"intervalSec":0,"fields":["inventory"]},
                  "tracks":{"intervalTicks":1},"totals":{"intervalSec":5},"privacy":{"ip":true}}""");
+        assertFalse(config.enabled());
         assertEquals("s", config.serverId());
         assertEquals("r", config.runId());
         assertEquals(Path.of("/runs/日本語"), config.outputDir());
@@ -75,7 +77,7 @@ class ConfigParserTest {
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', textBlock = """
-            {}                                               | outputDir がありません
+            {"enabled":"no"}                                 | enabled は
             {"outputDir":"runs/a"}                           | outputDir は絶対パス
             {"outputDir":3}                                  | outputDir は文字列
             {"outputDir":"/a","events":{"death":"yes"}}      | events.death は

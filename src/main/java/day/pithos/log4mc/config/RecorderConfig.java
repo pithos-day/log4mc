@@ -5,13 +5,15 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * mcfleet から受け取る設定。
+ * 何をどこに記録するか。
  *
- * @param serverId 省略されていれば null
- * @param runId    省略されていれば null
- * @param warnings 記録は始められるが、ログに出すべきこと
+ * @param serverId  省略されていれば null
+ * @param runId     省略されていれば null
+ * @param outputDir 省略されていれば null
+ * @param warnings  記録は始められるが、ログに出すべきこと
  */
 public record RecorderConfig(
+        boolean enabled,
         String serverId,
         String runId,
         Path outputDir,
@@ -27,5 +29,10 @@ public record RecorderConfig(
 
     public boolean records(EventKind kind) {
         return events.contains(kind);
+    }
+
+    RecorderConfig withOutput(Path newOutputDir, String newRunId) {
+        return new RecorderConfig(enabled, serverId, newRunId, newOutputDir, events, sampleIntervalSec, sampleFields,
+                trackIntervalTicks, totalsIntervalSec, recordIp, warnings);
     }
 }

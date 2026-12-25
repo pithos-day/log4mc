@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "enabled": true,
+  "events": {
+    "session": true,
+    "death": true,
+    "advancement": true,
+    "chat": false,
+    "block_break": true,
+    "block_place": true,
+    "craft": true,
+    "consume": true,
+    "kill": true,
+    "damage": true,
+    "world_change": true,
+    "respawn": true,
+    "enchant": true,
+    "anvil": true,
+    "grindstone": true,
+    "attack": true,
+    "shoot": true,
+    "interact": true,
+    "item_pickup": true,
+    "item_drop": true,
+    "inventory_change": true,
+    "container": true
+  },
+  "samples": {
+    "intervalSec": 10,
+    "fields": ["position", "health", "food", "xp"]
+  },
+  "tracks": {
+    "intervalTicks": 4
+  },
+  "totals": {
+    "intervalSec": 60
+  },
+  "privacy": {
+    "ip": false
+  }
+}
