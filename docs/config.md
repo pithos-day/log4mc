@@ -19,6 +19,7 @@ README の「使い方」の続き。
 | `samples.fields` | `["position", "health", "food", "xp", "environment"]` | `samples.jsonl` に入れる項目。`inventory` も選べる |
 | `tracks.intervalTicks` | `4` | `tracks.jsonl` の間隔（tick）。`0` なら書かない |
 | `totals.intervalSec` | `60` | 累計を書く間隔（秒）。`0` なら、退出したときだけ書く |
+| `load.intervalSec` | `10` | サーバーの負荷（`server_load`）を書く間隔（秒）。`0` なら書かない |
 | `privacy.ip` | `false` | `true` なら、`session_start` に IP アドレスを書く |
 | `storage.compress` | `true` | 前回までの記録を圧縮する |
 | `storage.keepDays` | `0` | 最後に書いてからこの日数を過ぎた記録を消す。`0` なら消さない |

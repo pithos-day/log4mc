@@ -26,6 +26,7 @@ public record RecorderConfig(
         Set<SampleField> sampleFields,
         int trackIntervalTicks,
         int totalsIntervalSec,
+        int loadIntervalSec,
         boolean recordIp,
         Path runsDir,
         StorageConfig storage,
@@ -41,6 +42,6 @@ public record RecorderConfig(
     RecorderConfig withOwnRun(Path newRunsDir, String name) {
         return new RecorderConfig(enabled, serverId, runId == null ? name : runId, newRunsDir.resolve(name),
                 recordSpectators, events, sampleIntervalSec, sampleFields, trackIntervalTicks, totalsIntervalSec,
-                recordIp, newRunsDir, storage, warnings);
+                loadIntervalSec, recordIp, newRunsDir, storage, warnings);
     }
 }

@@ -27,6 +27,7 @@ class ConfigParserTest {
         assertEquals(EnumSet.complementOf(EnumSet.of(SampleField.INVENTORY)), config.sampleFields());
         assertEquals(4, config.trackIntervalTicks());
         assertEquals(60, config.totalsIntervalSec());
+        assertEquals(10, config.loadIntervalSec());
         assertFalse(config.recordIp());
         assertEquals(new StorageConfig(true, 0, 0), config.storage());
         assertTrue(config.warnings().isEmpty());
@@ -38,7 +39,7 @@ class ConfigParserTest {
                 {"schema":1,"enabled":false,"serverId":"s","runId":"r","outputDir":"/runs/日本語","spectators":true,
                  "events":{"chat":true,"death":false},
                  "samples":{"intervalSec":0,"fields":["inventory"]},
-                 "tracks":{"intervalTicks":1},"totals":{"intervalSec":5},"privacy":{"ip":true},
+                 "tracks":{"intervalTicks":1},"totals":{"intervalSec":5},"load":{"intervalSec":7},"privacy":{"ip":true},
                  "storage":{"compress":false,"keepDays":30,"maxTotalMb":1000}}""");
         assertFalse(config.enabled());
         assertEquals("s", config.serverId());
@@ -52,6 +53,7 @@ class ConfigParserTest {
         assertEquals(Set.of(SampleField.INVENTORY), config.sampleFields());
         assertEquals(1, config.trackIntervalTicks());
         assertEquals(5, config.totalsIntervalSec());
+        assertEquals(7, config.loadIntervalSec());
         assertTrue(config.recordIp());
         assertEquals(new StorageConfig(false, 30, 1000), config.storage());
     }

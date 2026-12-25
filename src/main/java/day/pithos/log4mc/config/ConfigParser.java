@@ -97,6 +97,10 @@ public final class ConfigParser {
         int totalsInterval = totals.integer("intervalSec", 60, SECONDS_PER_DAY);
         totals.finish();
 
+        Section load = root.section("load");
+        int loadInterval = load.integer("intervalSec", 10, SECONDS_PER_DAY);
+        load.finish();
+
         Section privacy = root.section("privacy");
         boolean recordIp = privacy.bool("ip", false);
         privacy.finish();
@@ -114,7 +118,7 @@ public final class ConfigParser {
                 : List.of("設定に知らない項目があるため、無視します: " + String.join(", ", unknown));
         return new RecorderConfig(enabled, serverId, runId, outputDir, recordSpectators,
                 Collections.unmodifiableSet(events), sampleInterval, Collections.unmodifiableSet(fields), trackInterval,
-                totalsInterval, recordIp, null, storage, warnings);
+                totalsInterval, loadInterval, recordIp, null, storage, warnings);
     }
 
     private static Path outputDir(String text) throws ConfigException {

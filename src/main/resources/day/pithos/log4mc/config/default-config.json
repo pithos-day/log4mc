@@ -42,6 +42,9 @@
   "totals": {
     "intervalSec": 60
   },
+  "load": {
+    "intervalSec": 10
+  },
   "privacy": {
     "ip": false
   },

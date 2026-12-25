@@ -69,6 +69,7 @@ public final class Capture {
         new ItemEvents(this).register();
         new InventoryEvents(this).register();
         new PeriodicRecords(this).register();
+        new LoadEvents(this).register();
         // 読み込み直されたときは、既に参加しているプレイヤーがいる
         Bukkit.getOnlinePlayers().forEach(player -> guard("session_start", () -> sessionEvents.begin(player, true)));
     }
@@ -216,8 +217,15 @@ public final class Capture {
 
     /** プレイヤーの行動ではない出来事を書く。共通の項目は {@code pos} だけになる。 */
     void worldEvent(Location location, String type, Consumer<JsonObject> details) {
+        serverEvent(type, body -> {
+            body.add("pos", Describe.position(location));
+            details.accept(body);
+        });
+    }
+
+    /** 場所もないサーバー全体のことを書く。共通の項目は付かない。 */
+    void serverEvent(String type, Consumer<JsonObject> details) {
         JsonObject body = new JsonObject();
-        body.add("pos", Describe.position(location));
         details.accept(body);
         write(new Draft(Instant.now(), Bukkit.getCurrentTick(), type, body));
     }
