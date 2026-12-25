@@ -10,7 +10,6 @@ import java.time.Instant;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventPriority;
-import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.PlayerAdvancementDoneEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
@@ -19,7 +18,7 @@ import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 
-/** ブロック、進捗、ゲームモード、移動、操作、チャット。 */
+/** 設置、進捗、ゲームモード、移動、操作、チャット。 */
 final class WorldEvents {
     private final Capture capture;
 
@@ -28,13 +27,6 @@ final class WorldEvents {
     }
 
     void register() {
-        capture.on(EventKind.BLOCK_BREAK, BlockBreakEvent.class, event -> {
-            Player player = event.getPlayer();
-            capture.event(player, "block_break", body -> {
-                body.add("block", Describe.block(event.getBlock()));
-                body.add("tool", Describe.item(player.getInventory().getItemInMainHand()));
-            });
-        });
         capture.on(EventKind.BLOCK_PLACE, BlockPlaceEvent.class, event -> {
             if (event.canBuild()) {
                 capture.event(event.getPlayer(), "block_place",

@@ -9,6 +9,7 @@ public enum EventKind {
     ADVANCEMENT,
     CHAT(false),
     BLOCK_BREAK,
+    BLOCK_BREAK_ABORT,
     BLOCK_PLACE,
     EXPLOSION,
     BLOCK_BURN,

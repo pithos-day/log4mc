@@ -8,6 +8,7 @@
     "advancement": true,
     "chat": false,
     "block_break": true,
+    "block_break_abort": true,
     "block_place": true,
     "explosion": true,
     "block_burn": true,

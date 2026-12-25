@@ -70,6 +70,7 @@ final class SessionEvents {
     }
 
     void end(Player player, String reason) {
+        capture.closeUnfinished(player);
         Capture.Draft draft = capture.draft(player, "session_end");
         if (draft == null) {
             return;

@@ -32,7 +32,7 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 ## 共通の項目
 
 ```json
-{"v":1,"instance":"5c961c380ecb","seq":42,"at":"2026-12-26T02:32:40.120+09:00","tick":431,"type":"block_break","player":{"uuid":"a3ed28af-f8c4-3716-8747-f0cacbac5ba1","name":"Kai"},"session":"7c0e12ab34cd","gamemode":"survival","pos":{"world":"minecraft:overworld","x":0.5,"y":64.0,"z":0.5},"block":{"type":"minecraft:stone","x":1,"y":63,"z":0},"tool":"minecraft:iron_pickaxe"}
+{"v":1,"instance":"5c961c380ecb","seq":42,"at":"2026-12-26T02:32:40.120+09:00","tick":431,"type":"block_break","player":{"uuid":"a3ed28af-f8c4-3716-8747-f0cacbac5ba1","name":"Kai"},"session":"7c0e12ab34cd","gamemode":"survival","pos":{"world":"minecraft:overworld","x":0.5,"y":64.0,"z":0.5},"block":{"type":"minecraft:stone","x":1,"y":63,"z":0},"tool":"minecraft:iron_pickaxe","ticks":8}
 ```
 
 | 項目 | 内容 |
@@ -58,7 +58,8 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 | `damage` | ダメージを受けた | `amount`（軽減後）、`damageType`、`attacker`、`direct`、`health`、`nearby` |
 | `attack` | 生き物にダメージを与えた | `victim`、`amount`、`damageType`、`weapon` |
 | `shoot` | 矢や雪玉などを放った | `projectile`、`weapon` |
-| `block_break` | ブロックを壊した | `block`、`tool` |
+| `block_break` | ブロックを壊した | `block`、`tool`、`ticks`（掘っていた長さ） |
+| `block_break_abort` | 掘るのを途中でやめた | `block`、`tool`、`ticks`、`reason` |
 | `block_place` | ブロックを置いた | `block` |
 | `explosion` | 爆発がブロックを壊した | `entity` か `block`（爆発したもの）、`causer`、`blocks`（壊れたブロックすべて） |
 | `block_burn` | ブロックが燃え尽きた | `block`、`fire`（燃え移った元の火） |
@@ -90,7 +91,8 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 {"type":"damage","amount":1.0,"damageType":"minecraft:on_fire","attacker":null,"direct":null,"health":6.17,"nearby":[]}
 {"type":"attack","victim":{"type":"minecraft:pig"},"amount":1.0,"damageType":"minecraft:player_attack","weapon":null}
 {"type":"shoot","projectile":"minecraft:snowball","weapon":"minecraft:snowball"}
-{"type":"block_break","block":{"type":"minecraft:spruce_log","x":2,"y":76,"z":8},"tool":null}
+{"type":"block_break","block":{"type":"minecraft:spruce_log","x":2,"y":76,"z":8},"tool":null,"ticks":60}
+{"type":"block_break_abort","block":{"type":"minecraft:stone","x":2,"y":70,"z":8},"tool":"minecraft:wooden_pickaxe","ticks":9,"reason":"aborted"}
 {"type":"block_place","block":{"type":"minecraft:crafting_table","x":1,"y":72,"z":8}}
 {"type":"explosion","entity":{"type":"minecraft:creeper"},"block":null,"causer":null,"blocks":[{"type":"minecraft:oak_planks","x":99,"y":-60,"z":99},{"type":"minecraft:grass_block","x":100,"y":-61,"z":100}]}
 {"type":"block_burn","block":{"type":"minecraft:oak_leaves","x":104,"y":-56,"z":96},"fire":{"type":"minecraft:fire","x":104,"y":-55,"z":96}}
@@ -129,6 +131,9 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 - `causer`: TNT やクリーパーに着火した相手、エンドクリスタルを攻撃した相手、飛び道具を放った相手。分からなければ `null`
 - `explosion`: 1回の爆発を1行にする。ベッドやリスポーンアンカーが爆発したときは `entity` が `null` になり、爆発したもの自体は `block` にだけ書く。ほかのプラグインが起こした爆発では、両方とも `null` になることがある
 - `damage` の `health`: ダメージを受ける前の体力
+- `block_break` の `ticks`: 掘り始めてから壊れるまで。すぐに壊れたら `0`、クリエイティブモードのように掘らずに壊したら `null`
+- `block_break_abort` の `reason`: `aborted`（やめた）、`switched`（やめたと伝えずに、別のブロックを掘り始めた）、`death`、`session_end`
+- `block_break_abort` の `ticks`: 掘っていた長さ。やめたことが伝わらないまま時間が過ぎても、掘り終わるはずの長さまでしか数えない
 - `container_change` の `delta`: 入れたら正、出したら負
 - `respawn` の `pos`: 復活した場所。別のディメンションで復活したときは、先に `world_change` も書く
 

@@ -47,6 +47,7 @@ public final class Capture {
     /** チャットは別のスレッドで届く。 */
     private final Set<String> loggedFailures = ConcurrentHashMap.newKeySet();
     private final List<Runnable> deferred = new ArrayList<>();
+    private final List<Consumer<Player>> sessionClosers = new ArrayList<>();
     private boolean settleScheduled;
     private final SessionEvents sessionEvents;
 
@@ -61,6 +62,7 @@ public final class Capture {
     public void start() {
         sessionEvents.register();
         new CombatEvents(this).register();
+        new MiningEvents(this).register();
         new WorldEvents(this).register();
         new DestructionEvents(this).register();
         new ItemEvents(this).register();
@@ -108,6 +110,19 @@ public final class Capture {
 
     void every(long ticks, String name, Runnable action) {
         Bukkit.getScheduler().runTaskTimer(plugin, () -> guard(name, action), ticks, ticks);
+    }
+
+    void later(long ticks, String name, Runnable action) {
+        Bukkit.getScheduler().runTaskLater(plugin, () -> guard(name, action), ticks);
+    }
+
+    /** 続いている途中のことを、{@code session_end} より先に書くための処理を登録する。 */
+    void beforeSessionEnd(Consumer<Player> closer) {
+        sessionClosers.add(closer);
+    }
+
+    void closeUnfinished(Player player) {
+        sessionClosers.forEach(closer -> guard("session_end", () -> closer.accept(player)));
     }
 
     void onMainThread(String name, Runnable action) {
