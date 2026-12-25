@@ -6,9 +6,9 @@
 
 ## インストール
 
-必要なもの: JDK 25 以上、Maven。
+[Releases](https://github.com/pithos-day/log4mc/releases) の `log4mc.jar` を、サーバーの `plugins/` に置く。
 
-`JAVA_HOME` に JDK 25 以上を指定してビルドし、できた jar をサーバーの `plugins/` に置く。
+ソースからビルドするときは、JDK 25 以上と Maven を用意し、`JAVA_HOME` に JDK の場所を指定する。
 
 ```sh
 git clone https://github.com/pithos-day/log4mc.git
@@ -48,6 +48,9 @@ java -Dlog4mc.config=/絶対パス/config.json -jar paper.jar
 
 ```sh
 mvn test    # サーバーなしで動く自動テスト
+
+# リリース: pom.xml の version を上げてコミットし、同じ版のタグを push する
+git tag v0.1.0 && git push origin main v0.1.0
 ```
 
 ## ライセンス
