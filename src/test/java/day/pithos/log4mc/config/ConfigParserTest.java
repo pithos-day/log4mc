@@ -1,0 +1,95 @@
+package day.pithos.log4mc.config;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Path;
+import java.util.EnumSet;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+class ConfigParserTest {
+    @Test
+    void 省略された項目は既定値になる() throws ConfigException {
+        RecorderConfig config = ConfigParser.parse("{\"outputDir\":\"/runs/a\"}");
+        assertEquals(Path.of("/runs/a"), config.outputDir());
+        assertNull(config.runId());
+        assertEquals(EnumSet.complementOf(EnumSet.of(EventKind.CHAT)), config.events());
+        assertEquals(10, config.sampleIntervalSec());
+        assertEquals(EnumSet.complementOf(EnumSet.of(SampleField.INVENTORY)), config.sampleFields());
+        assertEquals(4, config.trackIntervalTicks());
+        assertEquals(60, config.totalsIntervalSec());
+        assertFalse(config.recordIp());
+        assertTrue(config.warnings().isEmpty());
+    }
+
+    @Test
+    void 指定した値を読む() throws ConfigException {
+        RecorderConfig config = ConfigParser.parse("""
+                {"schema":1,"serverId":"s","runId":"r","outputDir":"/runs/日本語",
+                 "events":{"chat":true,"death":false},
+                 "samples":{"intervalSec":0,"fields":["inventory"]},
+                 "tracks":{"intervalTicks":1},"totals":{"intervalSec":5},"privacy":{"ip":true}}""");
+        assertEquals("s", config.serverId());
+        assertEquals("r", config.runId());
+        assertEquals(Path.of("/runs/日本語"), config.outputDir());
+        assertTrue(config.records(EventKind.CHAT));
+        assertFalse(config.records(EventKind.DEATH));
+        assertTrue(config.records(EventKind.KILL));
+        assertEquals(0, config.sampleIntervalSec());
+        assertEquals(Set.of(SampleField.INVENTORY), config.sampleFields());
+        assertEquals(1, config.trackIntervalTicks());
+        assertEquals(5, config.totalsIntervalSec());
+        assertTrue(config.recordIp());
+    }
+
+    @Test
+    void 知らない項目は1つの警告にまとめる() throws ConfigException {
+        RecorderConfig config = ConfigParser.parse("""
+                {"outputDir":"/a","future":1,"events":{"fishing":true},"samples":{"fields":["position","mood"]}}""");
+        assertEquals(1, config.warnings().size());
+        String warning = config.warnings().getFirst();
+        assertTrue(warning.contains("future") && warning.contains("events.fishing") && warning.contains("mood"), warning);
+        assertEquals(Set.of(SampleField.POSITION), config.sampleFields());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"2", "0", "\"1\"", "1.5", "true"})
+    void 対応していないschemaは拒む(String schema) {
+        ConfigException error = assertThrows(ConfigException.class,
+                () -> ConfigParser.parse("{\"schema\":" + schema + ",\"outputDir\":\"/a\",\"events\":3}"));
+        assertTrue(error.getMessage().contains("schema"), error.getMessage());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "{", "[]", "null", "{\"outputDir\":\"/a\"", "{\"outputDir\":\"/a\"} x", "{outputDir:'/a'}"})
+    void 壊れたJSONは拒む(String text) {
+        assertThrows(ConfigException.class, () -> ConfigParser.parse(text));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "{}",
+        "{\"outputDir\":\"runs/a\"}",
+        "{\"outputDir\":3}",
+        "{\"outputDir\":\"/a\",\"events\":{\"death\":\"yes\"}}",
+        "{\"outputDir\":\"/a\",\"events\":[]}",
+        "{\"outputDir\":\"/a\",\"samples\":{\"intervalSec\":-1}}",
+        "{\"outputDir\":\"/a\",\"samples\":{\"intervalSec\":1.5}}",
+        "{\"outputDir\":\"/a\",\"samples\":{\"fields\":\"xp\"}}",
+        "{\"outputDir\":\"/a\",\"totals\":{\"intervalSec\":1e99}}"
+    })
+    void 使えない値は拒む(String text) {
+        assertThrows(ConfigException.class, () -> ConfigParser.parse(text));
+    }
+
+    @Test
+    void 読めないファイルは拒む() {
+        assertThrows(ConfigException.class, () -> ConfigParser.read(Path.of("/存在しない/config.json")));
+    }
+}

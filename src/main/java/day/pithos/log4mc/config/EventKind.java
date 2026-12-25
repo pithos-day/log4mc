@@ -1,0 +1,47 @@
+package day.pithos.log4mc.config;
+
+import java.util.Locale;
+
+/** 設定の {@code events} で切り替えられる出来事。 */
+public enum EventKind {
+    SESSION,
+    DEATH,
+    ADVANCEMENT,
+    CHAT(false),
+    BLOCK_BREAK,
+    BLOCK_PLACE,
+    CRAFT,
+    CONSUME,
+    KILL,
+    DAMAGE,
+    WORLD_CHANGE,
+    RESPAWN,
+    ENCHANT,
+    ANVIL,
+    GRINDSTONE,
+    ATTACK,
+    SHOOT,
+    INTERACT,
+    ITEM_PICKUP,
+    ITEM_DROP,
+    INVENTORY_CHANGE,
+    CONTAINER;
+
+    private final boolean enabledByDefault;
+
+    EventKind() {
+        this(true);
+    }
+
+    EventKind(boolean enabledByDefault) {
+        this.enabledByDefault = enabledByDefault;
+    }
+
+    public String key() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+
+    boolean enabledByDefault() {
+        return enabledByDefault;
+    }
+}

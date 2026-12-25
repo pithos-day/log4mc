@@ -1,0 +1,5 @@
+name: log4mc
+version: "${project.version}"
+main: day.pithos.log4mc.Log4mcPlugin
+api-version: "26.4"
+description: サーバーの出来事とプレイヤーの行動を JSONL に記録する
