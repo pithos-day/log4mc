@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "pluginVersion": "1.0.0",
+  "serverId": "dev",
+  "runId": "run6",
+  "instance": "5c961c380ecb",
+  "state": "closed",
+  "startedAt": "2026-12-26T02:32:18.960+09:00",
+  "updatedAt": "2026-12-26T02:34:18.338+09:00",
+  "closedAt": "2026-12-26T02:34:18.338+09:00",
+  "written": {
+    "events": 266,
+    "samples": 22,
+    "tracks": 539
+  },
+  "dropped": {
+    "events": 0,
+    "samples": 0,
+    "tracks": 0
+  },
+  "skippedSamples": 0,
+  "skippedTracks": 0,
+  "lastError": null
+}
