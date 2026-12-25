@@ -62,6 +62,7 @@ public final class Capture {
     public void start() {
         sessionEvents.register();
         new CombatEvents(this).register();
+        new TargetEvents(this).register();
         new MiningEvents(this).register();
         new WorldEvents(this).register();
         new DestructionEvents(this).register();

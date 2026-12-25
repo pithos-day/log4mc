@@ -17,6 +17,7 @@
     "consume": true,
     "kill": true,
     "damage": true,
+    "mob_target": true,
     "gamemode_change": true,
     "world_change": true,
     "respawn": true,

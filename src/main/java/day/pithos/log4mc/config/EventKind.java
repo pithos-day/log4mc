@@ -18,6 +18,7 @@ public enum EventKind {
     CONSUME,
     KILL,
     DAMAGE,
+    MOB_TARGET,
     GAMEMODE_CHANGE,
     WORLD_CHANGE,
     RESPAWN,

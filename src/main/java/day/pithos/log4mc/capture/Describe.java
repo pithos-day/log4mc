@@ -176,6 +176,20 @@ final class Describe {
         return json;
     }
 
+    /** 同じ種類の中の、どの1体かまで分かる説明。 */
+    static JsonObject individual(Entity entity) {
+        JsonObject json = entity(entity).getAsJsonObject();
+        json.addProperty("id", entity.getUniqueId().toString());
+        addCoordinates(json, entity.getLocation());
+        return json;
+    }
+
+    private static void addCoordinates(JsonObject json, Location location) {
+        json.addProperty("x", round(location.getX(), POSITION_DIGITS));
+        json.addProperty("y", round(location.getY(), POSITION_DIGITS));
+        json.addProperty("z", round(location.getZ(), POSITION_DIGITS));
+    }
+
     static String entityKey(Entity entity) {
         return entity == null ? null : entity.getType().getKey().toString();
     }
@@ -222,9 +236,7 @@ final class Describe {
         JsonArray json = new JsonArray();
         for (Neighbor neighbor : neighbors) {
             JsonObject entry = entity(neighbor.entity()).getAsJsonObject();
-            entry.addProperty("x", round(neighbor.location().getX(), POSITION_DIGITS));
-            entry.addProperty("y", round(neighbor.location().getY(), POSITION_DIGITS));
-            entry.addProperty("z", round(neighbor.location().getZ(), POSITION_DIGITS));
+            addCoordinates(entry, neighbor.location());
             entry.addProperty("health", round(neighbor.entity().getHealth(), 2));
             json.add(entry);
         }
