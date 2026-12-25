@@ -25,6 +25,7 @@ import java.util.Set;
 public final class ConfigParser {
     private static final int SECONDS_PER_DAY = 24 * 60 * 60;
     private static final int TICKS_PER_SECOND = 20;
+    private static final int MAX_KEEP_DAYS = 100 * 365;
 
     private final List<String> unknown = new ArrayList<>();
 
@@ -83,28 +84,36 @@ public final class ConfigParser {
         eventsSection.finish();
 
         Section samples = root.section("samples");
-        int sampleInterval = samples.interval("intervalSec", 10, SECONDS_PER_DAY);
+        int sampleInterval = samples.integer("intervalSec", 10, SECONDS_PER_DAY);
         Set<SampleField> fields = sampleFields(samples);
         samples.finish();
 
         Section tracks = root.section("tracks");
-        int trackInterval = tracks.interval("intervalTicks", 4, SECONDS_PER_DAY * TICKS_PER_SECOND);
+        int trackInterval = tracks.integer("intervalTicks", 4, SECONDS_PER_DAY * TICKS_PER_SECOND);
         tracks.finish();
 
         Section totals = root.section("totals");
-        int totalsInterval = totals.interval("intervalSec", 60, SECONDS_PER_DAY);
+        int totalsInterval = totals.integer("intervalSec", 60, SECONDS_PER_DAY);
         totals.finish();
 
         Section privacy = root.section("privacy");
         boolean recordIp = privacy.bool("ip", false);
         privacy.finish();
+
+        Section storageSection = root.section("storage");
+        StorageConfig storage = new StorageConfig(
+                storageSection.bool("compress", true),
+                storageSection.integer("keepDays", 0, MAX_KEEP_DAYS),
+                storageSection.integer("maxTotalMb", 0, Integer.MAX_VALUE));
+        storageSection.finish();
         root.finish();
 
         List<String> warnings = unknown.isEmpty()
                 ? List.of()
                 : List.of("設定に知らない項目があるため、無視します: " + String.join(", ", unknown));
         return new RecorderConfig(enabled, serverId, runId, outputDir, Collections.unmodifiableSet(events),
-                sampleInterval, Collections.unmodifiableSet(fields), trackInterval, totalsInterval, recordIp, warnings);
+                sampleInterval, Collections.unmodifiableSet(fields), trackInterval, totalsInterval, recordIp, null, storage,
+                warnings);
     }
 
     private static Path outputDir(String text) throws ConfigException {
@@ -197,7 +206,7 @@ public final class ConfigParser {
             throw invalid(key, "true か false", value);
         }
 
-        int interval(String key, int defaultValue, int max) throws ConfigException {
+        int integer(String key, int defaultValue, int max) throws ConfigException {
             JsonElement value = take(key);
             if (value == null) {
                 return defaultValue;

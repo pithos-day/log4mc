@@ -7,6 +7,7 @@ import day.pithos.log4mc.config.RecorderConfig;
 import day.pithos.log4mc.output.RecordWriter;
 import day.pithos.log4mc.output.RecorderInfo;
 import day.pithos.log4mc.output.RecorderLog;
+import day.pithos.log4mc.output.StorageKeeper;
 import day.pithos.log4mc.session.Ids;
 import java.lang.management.ManagementFactory;
 import java.nio.file.Path;
@@ -18,9 +19,12 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class Log4mcPlugin extends JavaPlugin {
     private static final String CONFIG_PROPERTY = "log4mc.config";
     private static final Duration CLOSE_LIMIT = Duration.ofSeconds(10);
+    private static final Duration STORAGE_CLOSE_LIMIT = Duration.ofSeconds(2);
 
     private RecordWriter writer;
     private Capture capture;
+    /** 書き出し先を指定されているときは、記録の整理も任せるので null。 */
+    private StorageKeeper storageKeeper;
 
     @Override
     public void onEnable() {
@@ -54,6 +58,10 @@ public final class Log4mcPlugin extends JavaPlugin {
         writer.start();
         capture = new Capture(this, config, writer, log);
         capture.start();
+        if (config.runsDir() != null) {
+            storageKeeper = new StorageKeeper(config.runsDir(), config.outputDir(), config.storage(), log);
+            storageKeeper.start();
+        }
     }
 
     /** 起動時に渡された設定があればそれを、なければプラグインのフォルダの設定を使う。 */
@@ -78,6 +86,10 @@ public final class Log4mcPlugin extends JavaPlugin {
             writer.close(CLOSE_LIMIT);
             writer = null;
             capture = null;
+            if (storageKeeper != null) {
+                storageKeeper.close(STORAGE_CLOSE_LIMIT);
+                storageKeeper = null;
+            }
         }
     }
 }

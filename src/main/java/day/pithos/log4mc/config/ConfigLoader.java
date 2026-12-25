@@ -12,7 +12,8 @@ import java.time.format.DateTimeFormatter;
 /** 設定を読み、書き出し先まで決める。 */
 public final class ConfigLoader {
     private static final String DEFAULT_CONFIG = "default-config.json";
-    private static final DateTimeFormatter RUN_ID = DateTimeFormatter.ofPattern("uuuuMMdd-HHmmss.SSS");
+    /** 形を変えるときは、RunStorage が古い記録を見分ける式も直す。 */
+    private static final DateTimeFormatter RUN_NAME = DateTimeFormatter.ofPattern("uuuuMMdd-HHmmss.SSS");
 
     private ConfigLoader() {}
 
@@ -41,14 +42,14 @@ public final class ConfigLoader {
         if (!config.enabled() || config.outputDir() != null) {
             return config;
         }
-        String runId = RUN_ID.format(serverStartedAt.atZone(ZoneId.systemDefault()));
-        Path outputDir = dataDir.resolve("runs").resolve(runId).toAbsolutePath();
+        String name = RUN_NAME.format(serverStartedAt.atZone(ZoneId.systemDefault()));
+        RecorderConfig located = config.withOwnRun(dataDir.resolve("runs").toAbsolutePath(), name);
         try {
-            Files.createDirectories(outputDir);
+            Files.createDirectories(located.outputDir());
         } catch (IOException e) {
             throw new ConfigException("書き出すフォルダを作れません: " + e);
         }
-        return config.withOutput(outputDir, config.runId() == null ? runId : config.runId());
+        return located;
     }
 
     private static void createDefault(Path file) throws ConfigException {

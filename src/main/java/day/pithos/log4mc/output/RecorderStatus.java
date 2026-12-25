@@ -18,7 +18,7 @@ import java.util.concurrent.atomic.AtomicLong;
 /** recorder.json の中身。欠けの数は、起動回の中で読み込み直されても引き継ぐ。 */
 final class RecorderStatus {
     private static final int SCHEMA = 1;
-    private static final String FILE_NAME = "recorder.json";
+    static final String FILE_NAME = "recorder.json";
 
     enum State {
         RECORDING,

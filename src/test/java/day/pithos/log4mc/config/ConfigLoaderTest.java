@@ -2,15 +2,18 @@ package day.pithos.log4mc.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.Arrays;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
@@ -43,10 +46,13 @@ class ConfigLoaderTest {
         RecorderConfig config = ConfigLoader.loadOwn(dataDir, STARTED_AT);
 
         RecorderConfig defaults = ConfigParser.parse("{}");
-        assertEquals(defaults.withOutput(config.outputDir(), config.runId()), config);
+        JsonObject json = JsonParser.parseString(Files.readString(configFile)).getAsJsonObject();
+        assertEquals(defaults.withOwnRun(config.runsDir(), config.runId()), config);
+        assertEquals(
+                Set.of("schema", "enabled", "events", "samples", "tracks", "totals", "privacy", "storage"), json.keySet());
         assertEquals(
                 Arrays.stream(EventKind.values()).map(EventKind::key).collect(Collectors.toSet()),
-                JsonParser.parseString(Files.readString(configFile)).getAsJsonObject().getAsJsonObject("events").keySet());
+                json.getAsJsonObject("events").keySet());
         try (Stream<Path> files = Files.list(dataDir)) {
             assertEquals(2, files.count(), "config.json と runs のほかは残らない");
         }
@@ -79,6 +85,7 @@ class ConfigLoaderTest {
         RecorderConfig config = ConfigLoader.loadOwn(dataDir, STARTED_AT);
         assertEquals(Path.of("/elsewhere"), config.outputDir());
         assertEquals("r", config.runId());
+        assertNull(config.runsDir());
         assertFalse(Files.exists(dataDir.resolve("runs")));
     }
 

@@ -28,13 +28,15 @@ jar を置いてサーバーを起動すると、記録が始まる。止める�
   - `tracks.jsonl`: 0.2 秒ごとの動き。変わったときだけ書く
   - `recorder.json`: 記録の状態と、欠けの有無
 
-古い記録は自動では消えない。チャットの本文と IP アドレスは、設定で有効にしない限り記録しない。
+前回までの `.jsonl` は、起動時に `.jsonl.gz` へ圧縮する。古い記録は、設定しない限り消さない。詳しくは [docs/config.md](docs/config.md#古い記録の圧縮と削除)
+
+チャットの本文と IP アドレスは、設定で有効にしない限り記録しない。
 
 例:
 
 ```sh
-# 死亡の記録だけを見る
-grep '"type":"death"' plugins/log4mc/runs/*/events.jsonl
+# 死亡の記録だけを見る（圧縮したものも含む）
+zgrep '"type":"death"' plugins/log4mc/runs/*/events.jsonl*
 
 # ほかのツールから、設定と書き出し先を渡して起動する
 java -Dlog4mc.config=/絶対パス/config.json -jar paper.jar

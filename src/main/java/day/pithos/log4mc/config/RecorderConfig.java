@@ -10,6 +10,8 @@ import java.util.Set;
  * @param serverId  省略されていれば null
  * @param runId     省略されていれば null
  * @param outputDir 省略されていれば null
+ * @param runsDir   起動ごとのフォルダを log4mc が作って並べる場所。書き出し先を指定されていれば null
+ * @param storage   {@code runsDir} にある記録の残し方
  * @param warnings  記録は始められるが、ログに出すべきこと
  */
 public record RecorderConfig(
@@ -23,6 +25,8 @@ public record RecorderConfig(
         int trackIntervalTicks,
         int totalsIntervalSec,
         boolean recordIp,
+        Path runsDir,
+        StorageConfig storage,
         List<String> warnings) {
 
     public static final int SCHEMA = 1;
@@ -31,8 +35,10 @@ public record RecorderConfig(
         return events.contains(kind);
     }
 
-    RecorderConfig withOutput(Path newOutputDir, String newRunId) {
-        return new RecorderConfig(enabled, serverId, newRunId, newOutputDir, events, sampleIntervalSec, sampleFields,
-                trackIntervalTicks, totalsIntervalSec, recordIp, warnings);
+    /** 書き出し先を、{@code newRunsDir} の中のフォルダにする。 */
+    RecorderConfig withOwnRun(Path newRunsDir, String name) {
+        return new RecorderConfig(enabled, serverId, runId == null ? name : runId, newRunsDir.resolve(name), events,
+                sampleIntervalSec, sampleFields, trackIntervalTicks, totalsIntervalSec, recordIp, newRunsDir, storage,
+                warnings);
     }
 }

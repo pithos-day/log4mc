@@ -27,6 +27,7 @@ class ConfigParserTest {
         assertEquals(4, config.trackIntervalTicks());
         assertEquals(60, config.totalsIntervalSec());
         assertFalse(config.recordIp());
+        assertEquals(new StorageConfig(true, 0, 0), config.storage());
         assertTrue(config.warnings().isEmpty());
     }
 
@@ -36,7 +37,8 @@ class ConfigParserTest {
                 {"schema":1,"enabled":false,"serverId":"s","runId":"r","outputDir":"/runs/日本語",
                  "events":{"chat":true,"death":false},
                  "samples":{"intervalSec":0,"fields":["inventory"]},
-                 "tracks":{"intervalTicks":1},"totals":{"intervalSec":5},"privacy":{"ip":true}}""");
+                 "tracks":{"intervalTicks":1},"totals":{"intervalSec":5},"privacy":{"ip":true},
+                 "storage":{"compress":false,"keepDays":30,"maxTotalMb":1000}}""");
         assertFalse(config.enabled());
         assertEquals("s", config.serverId());
         assertEquals("r", config.runId());
@@ -49,6 +51,7 @@ class ConfigParserTest {
         assertEquals(1, config.trackIntervalTicks());
         assertEquals(5, config.totalsIntervalSec());
         assertTrue(config.recordIp());
+        assertEquals(new StorageConfig(false, 30, 1000), config.storage());
     }
 
     @Test
@@ -86,6 +89,7 @@ class ConfigParserTest {
             {"outputDir":"/a","samples":{"intervalSec":1.5}} | samples.intervalSec は
             {"outputDir":"/a","samples":{"fields":"xp"}}     | samples.fields は
             {"outputDir":"/a","totals":{"intervalSec":1e99}} | totals.intervalSec は
+            {"outputDir":"/a","storage":{"keepDays":-1}}     | storage.keepDays は
             """)
     void 使えない値は理由を示して拒む(String text, String reason) {
         ConfigException error = assertThrows(ConfigException.class, () -> ConfigParser.parse(text));
