@@ -28,6 +28,7 @@ import org.bukkit.entity.Trident;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
+import org.bukkit.potion.PotionEffect;
 
 /** ゲーム内のものを、別のスレッドに渡せる JSON に写す。 */
 final class Describe {
@@ -176,6 +177,26 @@ final class Describe {
         JsonObject json = new JsonObject();
         enchants.forEach((enchant, level) -> json.addProperty(enchant.getKey().toString(), level));
         return json;
+    }
+
+    static JsonArray effects(Player player) {
+        JsonArray json = new JsonArray();
+        player.getActivePotionEffects().forEach(effect -> json.add(effect(effect)));
+        return json;
+    }
+
+    /** {@code durationTicks} は残り時間。切れない効果なら null。 */
+    static JsonObject effect(PotionEffect effect) {
+        JsonObject json = new JsonObject();
+        json.addProperty("effect", effect.getType().getKey().toString());
+        json.addProperty("level", level(effect));
+        json.addProperty("durationTicks", effect.isInfinite() ? null : effect.getDuration());
+        return json;
+    }
+
+    /** 画面の表示と同じく、1 から数えた強さ。 */
+    static int level(PotionEffect effect) {
+        return effect.getAmplifier() + 1;
     }
 
     static JsonElement entity(Entity entity) {

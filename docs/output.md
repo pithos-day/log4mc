@@ -51,13 +51,15 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 
 | `type` | いつ | 固有の項目 |
 | --- | --- | --- |
-| `session_start` | 参加した | `firstJoin`（このワールドに初めて参加したか）、`alreadyOnline`、`inventory`（そのときの持ち物）、`ip`（設定で有効にしたときだけ） |
+| `session_start` | 参加した | `firstJoin`（このワールドに初めて参加したか）、`alreadyOnline`、`inventory`（そのときの持ち物）、`effects`（そのときのステータス効果）、`ip`（設定で有効にしたときだけ） |
 | `session_end` | 退出した | `reason`、`totals` |
 | `totals` | 一定の間隔 | `totals` |
 | `death` | 死亡した | `damageType`、`messageKey`（死亡文の翻訳キー）、`message`（英語の死亡文）、`killer`、`direct`（直接当たったもの）、`weapon`、`keptInventory`、`drops`（落とした物）、`environment`、`nearby` |
 | `kill` | プレイヤーが生き物を倒した | `victim`、`weapon`、`damageType`、`byPlayer`（最後の一撃がプレイヤーのものか） |
 | `damage` | ダメージを受けた | `amount`（軽減後）、`damageType`、`attacker`、`direct`、`health`、`nearby` |
 | `mob_target`、`mob_target_end` | モブに狙われ始めた、狙われなくなった | `mob`、`distance`、`reason`、`ticks`（狙われていた長さ。`mob_target_end` だけ） |
+| `effect` | ステータス効果が付いた、強さが変わった | `effect`、`level`、`durationTicks`、`reason`、`causer` |
+| `effect_end` | ステータス効果が終わった | `effect`、`level`、`reason` |
 | `attack` | 生き物にダメージを与えた | `victim`、`amount`、`damageType`、`weapon` |
 | `shoot` | 矢や雪玉などを放った | `projectile`、`weapon` |
 | `block_break` | ブロックを壊した | `block`、`tool`、`ticks`（掘っていた長さ） |
@@ -89,7 +91,7 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 共通の項目を除いた例:
 
 ```json
-{"type":"session_start","firstJoin":false,"alreadyOnline":false,"inventory":[{"slot":0,"item":"minecraft:iron_pickaxe","count":1},{"slot":9,"item":"minecraft:oak_planks","count":12}]}
+{"type":"session_start","firstJoin":false,"alreadyOnline":false,"inventory":[{"slot":0,"item":"minecraft:iron_pickaxe","count":1},{"slot":9,"item":"minecraft:oak_planks","count":12}],"effects":[{"effect":"minecraft:night_vision","level":1,"durationTicks":3120}]}
 {"type":"session_end","reason":"disconnected","totals":{"playTicks":2343,"distanceCm":{"walk":3806,"sprint":18433},"damageDealt":11.0,"damageTaken":0.0,"mobKills":0,"playerKills":1,"deaths":1}}
 {"type":"totals","totals":{"playTicks":164,"distanceCm":{"walk":63,"sprint":0},"damageDealt":0.0,"damageTaken":0.0,"mobKills":0,"playerKills":0,"deaths":0}}
 {"type":"death","damageType":"minecraft:arrow","messageKey":"death.attack.arrow","message":"Kai was shot by Skeleton","killer":{"type":"minecraft:skeleton"},"direct":"minecraft:arrow","weapon":"minecraft:bow","keptInventory":false,"drops":[{"item":"minecraft:iron_pickaxe","count":1,"enchants":{"minecraft:unbreaking":1}},{"item":"minecraft:oak_planks","count":12,"enchants":{}}],"environment":{"time":15230,"isDay":false,"weather":"clear","light":{"sky":15,"block":0}},"nearby":[{"type":"minecraft:skeleton","x":31.061,"y":-59.035,"z":1.51,"health":15.41}]}
@@ -97,6 +99,8 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 {"type":"damage","amount":1.0,"damageType":"minecraft:on_fire","attacker":null,"direct":null,"health":6.17,"nearby":[]}
 {"type":"mob_target","mob":{"type":"minecraft:zombie","id":"0c5b0a52-2b0e-4d0e-9d1c-6c1f6f1f2a11","x":10.5,"y":-60.0,"z":0.5},"distance":10.0,"reason":"closest_player"}
 {"type":"mob_target_end","mob":{"type":"minecraft:zombie","id":"0c5b0a52-2b0e-4d0e-9d1c-6c1f6f1f2a11","x":1.9,"y":-60.0,"z":0.5},"distance":1.4,"reason":"mob_death","ticks":143}
+{"type":"effect","effect":"minecraft:regeneration","level":2,"durationTicks":100,"reason":"food","causer":null}
+{"type":"effect_end","effect":"minecraft:regeneration","level":2,"reason":"expiration"}
 {"type":"attack","victim":{"type":"minecraft:pig"},"amount":1.0,"damageType":"minecraft:player_attack","weapon":null}
 {"type":"shoot","projectile":"minecraft:snowball","weapon":"minecraft:snowball"}
 {"type":"block_break","block":{"type":"minecraft:spruce_log","x":2,"y":76,"z":8},"tool":null,"ticks":60}
@@ -141,7 +145,7 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
   - `light`: 目の高さの明るさ（0〜15）。`sky` は空から届く分で、夜でも下がらない。`block` は松明などの分
   - ネザーのように昼夜のないディメンションでは、`time`、`isDay`、`weather` が `null`
 - `nearby`: 周囲 16 ブロックの生き物を、近い順に 16 体まで。設定で記録しないスペクテイターは入れない
-- `causer`: TNT やクリーパーに着火した相手、エンドクリスタルを攻撃した相手、飛び道具を放った相手。分からなければ `null`
+- `causer`: ポーションを投げた相手、効果を付けたモブ、TNT やクリーパーに着火した相手、エンドクリスタルを攻撃した相手、飛び道具を放った相手。分からなければ `null`
 - `explosion`: 1回の爆発を1行にする。ベッドやリスポーンアンカーが爆発したときは `entity` が `null` になり、爆発したもの自体は `block` にだけ書く。ほかのプラグインが起こした爆発では、両方とも `null` になることがある
 - `damage` の `health`: ダメージを受ける前の体力
 - `mob_target` の `mob`: `id` は個体の UUID。同じ `id` の `mob_target` と `mob_target_end` が対になる
@@ -150,6 +154,10 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
   - `target_died`、`session_end`: 狙われていた人が死亡した、退出した
   - `mob_death`、`mob_despawn`、`mob_unload`、`mob_explode` など: モブが倒れた、消えた
   - そのほか: 狙いを外した理由（`forgot_target` など）か、別の人を狙い始めた理由
+- `effect` の `level`: 1 から数えた強さ。`durationTicks` は残り時間で、切れない効果なら `null`
+- `effect` の `reason`: `food`、`potion_drink`、`potion_splash`、`attack`、`beacon`、`command` など、[Paper の Cause](https://jd.papermc.io/paper/org/bukkit/event/entity/EntityPotionEffectEvent.Cause.html) を小文字にしたもの。`effect_end` では `expiration`（時間切れ）、`milk`、`death` など
+- `effect` は、同じ強さで掛け直されて時間が延びただけなら書かない。終わった時は `effect_end` で分かる
+- `effect_end` は、退出では書かない。残っている効果は、次の `session_start` の `effects` に入る
 - `block_break` の `ticks`: 掘り始めてから壊れるまで。すぐに壊れたら `0`、クリエイティブモードのように掘らずに壊したら `null`
 - `block_break_abort` の `reason`: `aborted`（やめた）、`switched`（やめたと伝えずに、別のブロックを掘り始めた）、`death`、`session_end`
 - `block_break_abort` の `ticks`: 掘っていた長さ。やめたことが伝わらないまま時間が過ぎても、掘り終わるはずの長さまでしか数えない

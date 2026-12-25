@@ -62,6 +62,7 @@ final class SessionEvents {
         }
         body.addProperty("alreadyOnline", alreadyOnline);
         body.add("inventory", Describe.inventory(player));
+        body.add("effects", Describe.effects(player));
         if (capture.config().recordIp()) {
             InetSocketAddress address = player.getAddress();
             body.addProperty("ip",

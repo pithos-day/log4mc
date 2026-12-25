@@ -77,6 +77,7 @@ java -Dlog4mc.config=/絶対パス/config.json -jar paper.jar
 | `session` | `session_start`、`session_end` |
 | `container` | `container_open`、`container_change`、`container_close` |
 | `mob_target` | `mob_target`、`mob_target_end` |
+| `effect` | `effect`、`effect_end` |
 | `death`、`kill`、`damage`、`attack`、`shoot` | 同じ名前 |
 | `block_break`、`block_break_abort`、`block_place`、`interact` | 同じ名前 |
 | `explosion`、`block_burn`、`entity_block_break` | 同じ名前 |

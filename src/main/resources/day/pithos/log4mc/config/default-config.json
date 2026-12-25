@@ -18,6 +18,7 @@
     "kill": true,
     "damage": true,
     "mob_target": true,
+    "effect": true,
     "gamemode_change": true,
     "teleport": true,
     "world_change": true,
