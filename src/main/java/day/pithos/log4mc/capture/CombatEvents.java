@@ -1,5 +1,6 @@
 package day.pithos.log4mc.capture;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
@@ -43,7 +44,7 @@ final class CombatEvents {
             body.add("weapon", Describe.weapon(source));
             body.addProperty("keptInventory", event.getKeepInventory());
             body.add("drops", Describe.stacksWithEnchants(event.getDrops()));
-            body.add("nearby", Describe.nearby(player));
+            body.add("nearby", nearby(player));
         });
     }
 
@@ -75,7 +76,7 @@ final class CombatEvents {
             body.add("attacker", Describe.entity(source.getCausingEntity()));
             body.addProperty("direct", Describe.entityKey(source.getDirectEntity()));
             body.addProperty("health", Describe.round(player.getHealth(), 2));
-            body.add("nearby", Describe.nearby(player));
+            body.add("nearby", nearby(player));
         });
     }
 
@@ -91,6 +92,10 @@ final class CombatEvents {
             addAmount(body, event);
             body.add("weapon", Describe.weapon(source));
         });
+    }
+
+    private JsonArray nearby(Player player) {
+        return Describe.nearby(player, entity -> entity instanceof Player other && capture.isHidden(other));
     }
 
     private static void addAmount(JsonObject body, EntityDamageEvent event) {

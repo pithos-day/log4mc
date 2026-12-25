@@ -21,6 +21,7 @@ class ConfigParserTest {
         assertTrue(config.enabled());
         assertNull(config.outputDir());
         assertNull(config.runId());
+        assertFalse(config.recordSpectators());
         assertEquals(EnumSet.complementOf(EnumSet.of(EventKind.CHAT)), config.events());
         assertEquals(10, config.sampleIntervalSec());
         assertEquals(EnumSet.complementOf(EnumSet.of(SampleField.INVENTORY)), config.sampleFields());
@@ -34,7 +35,7 @@ class ConfigParserTest {
     @Test
     void 指定した値を読む() throws ConfigException {
         RecorderConfig config = ConfigParser.parse("""
-                {"schema":1,"enabled":false,"serverId":"s","runId":"r","outputDir":"/runs/日本語",
+                {"schema":1,"enabled":false,"serverId":"s","runId":"r","outputDir":"/runs/日本語","spectators":true,
                  "events":{"chat":true,"death":false},
                  "samples":{"intervalSec":0,"fields":["inventory"]},
                  "tracks":{"intervalTicks":1},"totals":{"intervalSec":5},"privacy":{"ip":true},
@@ -43,6 +44,7 @@ class ConfigParserTest {
         assertEquals("s", config.serverId());
         assertEquals("r", config.runId());
         assertEquals(Path.of("/runs/日本語"), config.outputDir());
+        assertTrue(config.recordSpectators());
         assertTrue(config.records(EventKind.CHAT));
         assertFalse(config.records(EventKind.DEATH));
         assertTrue(config.records(EventKind.KILL));
@@ -81,6 +83,7 @@ class ConfigParserTest {
     @ParameterizedTest
     @CsvSource(delimiter = '|', textBlock = """
             {"enabled":"no"}                                 | enabled は
+            {"spectators":"no"}                              | spectators は
             {"outputDir":"runs/a"}                           | outputDir は絶対パス
             {"outputDir":3}                                  | outputDir は文字列
             {"outputDir":"/a","events":{"death":"yes"}}      | events.death は

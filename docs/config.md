@@ -10,6 +10,7 @@ README の「使い方」の続き。
 | --- | --- | --- |
 | `schema` | `1` | 設定の形式の版。`1` 以外なら記録を始めない |
 | `enabled` | `true` | `false` なら何も記録しない |
+| `spectators` | `false` | `true` なら、スペクテイターの行動や動きも記録する（[スペクテイター](#スペクテイター)） |
 | `outputDir` | 起動ごとのフォルダ | 書き出すフォルダの絶対パス。指定したフォルダは log4mc が作らないので、先に用意する |
 | `serverId` | `null` | サーバーを見分けるための文字列。`recorder.json` にそのまま書く |
 | `runId` | 起動ごとのフォルダの名前 | 起動回を見分けるための文字列。`recorder.json` にそのまま書く。`outputDir` を指定したときの既定値は `null` |
@@ -80,6 +81,16 @@ java -Dlog4mc.config=/絶対パス/config.json -jar paper.jar
 | `craft`、`enchant`、`anvil`、`grindstone`、`consume` | 同じ名前 |
 | `item_pickup`、`item_drop`、`inventory_change` | 同じ名前 |
 | `advancement`、`gamemode_change`、`world_change`、`respawn`、`chat` | 同じ名前 |
+
+## スペクテイター
+
+スペクテイターモードの間は、次のものだけを記録する。`spectators` を `true` にすると、ほかのプレイヤーと同じように記録する。
+
+- `session_start`、`session_end`
+- `gamemode_change`。記録が途切れた区間が分かる
+- `death`、`chat`
+
+ほかのプレイヤーの行の `nearby` にも、スペクテイターを入れない。
 
 ## プライバシー
 

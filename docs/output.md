@@ -119,7 +119,7 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 - `totals`: セッションの開始からの累計。`distanceCm` は、サーバーの統計にある移動手段がすべて入る。ダメージはハート半分を 1 とする。途中で統計を減らされた項目は、その後 `null` になる
 - `killer`、`attacker`、`victim`、`entity`、`causer`: 種類（`type`）を書く。プレイヤーなら `uuid` と `name` も付ける
 - `drops`: 持ち物の枠ごとに書く。何も落とさなければ `[]`。落ちずに消える物（「消滅の呪い」が付いた物）と、シュルカーボックスなどの中身は含まない。死亡時に落とした物は、`item_drop` には書かない
-- `nearby`: 周囲 16 ブロックの生き物を、近い順に 16 体まで
+- `nearby`: 周囲 16 ブロックの生き物を、近い順に 16 体まで。設定で記録しないスペクテイターは入れない
 - `causer`: TNT やクリーパーに着火した相手、エンドクリスタルを攻撃した相手、飛び道具を放った相手。分からなければ `null`
 - `explosion`: 1回の爆発を1行にする。ベッドやリスポーンアンカーが爆発したときは `entity` が `null` になり、爆発したもの自体は `block` にだけ書く。ほかのプラグインが起こした爆発では、両方とも `null` になることがある
 - `damage` の `health`: ダメージを受ける前の体力
@@ -161,7 +161,7 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 {"v":1,"instance":"5c961c380ecb","seq":3,"at":"2026-12-26T02:32:17.804+09:00","tick":307,"type":"track","session":"7c0e12ab34cd","pos":{"world":"minecraft:overworld","x":-0.5,"y":-60.0,"z":-0.5,"yaw":90.0,"pitch":0.0},"input":"WR","state":["sprinting","on_ground"],"held":"minecraft:stone_sword","vehicle":null}
 ```
 
-- 行がない間は、前の行の状態が続いている
+- 行がない間は、前の行の状態が続いている。ただし、設定で[スペクテイター](config.md#スペクテイター)を記録しないときは、スペクテイターモードの間も行がない。区間は `gamemode_change` で分かり、戻ると必ず1行書く
 - `input`: 押しているキー。`W` `A` `S` `D`、`J`（ジャンプ）、`N`（スニーク）、`R`（ダッシュ）
 - `state`: `sneaking`、`sprinting`、`swimming`、`gliding`、`sleeping`、`on_ground` のうち、当てはまるもの
 

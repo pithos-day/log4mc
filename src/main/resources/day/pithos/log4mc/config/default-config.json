@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "enabled": true,
+  "spectators": false,
   "events": {
     "session": true,
     "death": true,

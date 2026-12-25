@@ -41,4 +41,9 @@ public final class Session {
         lastTrack = track;
         return true;
     }
+
+    /** 動きの記録を途切れさせる。次の動きは、前に書いたものと同じでも書く。 */
+    public void forgetTrack() {
+        lastTrack = null;
+    }
 }

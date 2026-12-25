@@ -17,6 +17,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
@@ -32,6 +33,10 @@ import org.bukkit.plugin.Plugin;
 public final class Capture {
     /** 起きた時点で写した行。残りの項目は、後から足してから書いてもよい。 */
     record Draft(Instant at, int tick, String type, JsonObject body) {}
+
+    /** スペクテイターを記録しないときも書く。記録が途切れた区間と、観戦中の操作ではない出来事が分かるようにする。 */
+    private static final Set<String> KEPT_FOR_SPECTATORS =
+            Set.of("session_start", "session_end", "gamemode_change", "death", "chat");
 
     private final Plugin plugin;
     private final RecorderConfig config;
@@ -144,7 +149,12 @@ public final class Capture {
         actions.forEach(Runnable::run);
     }
 
-    /** プレイヤーに共通の項目だけを写した行を作る。セッションの外なら null。 */
+    /** 設定により記録しないスペクテイターか。 */
+    boolean isHidden(Player player) {
+        return !config.recordSpectators() && player.getGameMode() == GameMode.SPECTATOR;
+    }
+
+    /** プレイヤーに共通の項目だけを写した行を作る。セッションの外か、記録しないスペクテイターなら null。 */
     Draft draft(Player player, String type) {
         Draft draft = draftWithoutPosition(player, type);
         if (draft != null) {
@@ -156,7 +166,7 @@ public final class Capture {
     /** 位置を別の形で書くか、書かない行のために、{@code pos} を除いて作る。 */
     Draft draftWithoutPosition(Player player, String type) {
         Session session = sessions.get(player.getUniqueId());
-        if (session == null) {
+        if (session == null || (isHidden(player) && !KEPT_FOR_SPECTATORS.contains(type))) {
             return null;
         }
         JsonObject body = new JsonObject();

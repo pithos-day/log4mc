@@ -111,6 +111,10 @@ final class PeriodicRecords {
             if (session == null) {
                 continue;
             }
+            if (capture.isHidden(player)) {
+                session.forgetTrack();
+                continue;
+            }
             Track track = track(player);
             if (session.updateTrackIfChanged(track)) {
                 capture.writer().write(

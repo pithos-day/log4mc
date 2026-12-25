@@ -73,6 +73,7 @@ public final class ConfigParser {
         String serverId = root.string("serverId");
         String runId = root.string("runId");
         Path outputDir = outputDir(root.string("outputDir"));
+        boolean recordSpectators = root.bool("spectators", false);
 
         Section eventsSection = root.section("events");
         Set<EventKind> events = EnumSet.noneOf(EventKind.class);
@@ -111,9 +112,9 @@ public final class ConfigParser {
         List<String> warnings = unknown.isEmpty()
                 ? List.of()
                 : List.of("設定に知らない項目があるため、無視します: " + String.join(", ", unknown));
-        return new RecorderConfig(enabled, serverId, runId, outputDir, Collections.unmodifiableSet(events),
-                sampleInterval, Collections.unmodifiableSet(fields), trackInterval, totalsInterval, recordIp, null, storage,
-                warnings);
+        return new RecorderConfig(enabled, serverId, runId, outputDir, recordSpectators,
+                Collections.unmodifiableSet(events), sampleInterval, Collections.unmodifiableSet(fields), trackInterval,
+                totalsInterval, recordIp, null, storage, warnings);
     }
 
     private static Path outputDir(String text) throws ConfigException {

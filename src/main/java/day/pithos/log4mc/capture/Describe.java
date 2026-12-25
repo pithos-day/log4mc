@@ -9,6 +9,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Predicate;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Location;
@@ -178,15 +179,17 @@ final class Describe {
         };
     }
 
-    /** 周囲の生き物を、近い順に並べる。 */
-    static JsonArray nearby(Player player) {
+    /** 周囲の生き物を、{@code hidden} に当てはまるものを除いて、近い順に並べる。 */
+    static JsonArray nearby(Player player, Predicate<LivingEntity> hidden) {
         Location center = player.getLocation();
         record Neighbor(LivingEntity entity, Location location, double distanceSquared) {}
         List<Neighbor> neighbors = player.getNearbyEntities(NEARBY_RADIUS, NEARBY_RADIUS, NEARBY_RADIUS).stream()
                 .filter(LivingEntity.class::isInstance)
+                .map(LivingEntity.class::cast)
+                .filter(hidden.negate())
                 .map(entity -> {
                     Location location = entity.getLocation();
-                    return new Neighbor((LivingEntity) entity, location, location.distanceSquared(center));
+                    return new Neighbor(entity, location, location.distanceSquared(center));
                 })
                 .filter(neighbor -> neighbor.distanceSquared() <= NEARBY_RADIUS * NEARBY_RADIUS)
                 .sorted(Comparator.comparingDouble(Neighbor::distanceSquared))

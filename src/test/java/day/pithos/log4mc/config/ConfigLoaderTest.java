@@ -49,7 +49,8 @@ class ConfigLoaderTest {
         JsonObject json = JsonParser.parseString(Files.readString(configFile)).getAsJsonObject();
         assertEquals(defaults.withOwnRun(config.runsDir(), config.runId()), config);
         assertEquals(
-                Set.of("schema", "enabled", "events", "samples", "tracks", "totals", "privacy", "storage"), json.keySet());
+                Set.of("schema", "enabled", "spectators", "events", "samples", "tracks", "totals", "privacy", "storage"),
+                json.keySet());
         assertEquals(
                 Arrays.stream(EventKind.values()).map(EventKind::key).collect(Collectors.toSet()),
                 json.getAsJsonObject("events").keySet());
