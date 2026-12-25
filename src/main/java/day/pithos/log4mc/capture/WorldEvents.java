@@ -17,6 +17,7 @@ import org.bukkit.event.player.PlayerGameModeChangeEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 
 /** 設置、進捗、ゲームモード、移動、操作、チャット。 */
 final class WorldEvents {
@@ -50,6 +51,13 @@ final class WorldEvents {
                 capture.event(event.getPlayer(), "gamemode_change", body -> {
                     body.addProperty("from", Describe.lower(event.getPlayer().getGameMode()));
                     body.addProperty("to", Describe.lower(event.getNewGameMode()));
+                }));
+        // 動く前に届くので、共通の項目の pos は from と同じになる
+        capture.on(EventKind.TELEPORT, PlayerTeleportEvent.class, event ->
+                capture.event(event.getPlayer(), "teleport", body -> {
+                    body.add("from", Describe.position(event.getFrom()));
+                    body.add("to", Describe.position(event.getTo()));
+                    body.addProperty("reason", Describe.lower(event.getCause()));
                 }));
         capture.on(EventKind.WORLD_CHANGE, PlayerChangedWorldEvent.class, event ->
                 capture.event(event.getPlayer(), "world_change", body -> {

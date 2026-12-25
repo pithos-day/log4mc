@@ -20,6 +20,7 @@ public enum EventKind {
     DAMAGE,
     MOB_TARGET,
     GAMEMODE_CHANGE,
+    TELEPORT,
     WORLD_CHANGE,
     RESPAWN,
     ENCHANT,

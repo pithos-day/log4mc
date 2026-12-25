@@ -19,6 +19,7 @@
     "damage": true,
     "mob_target": true,
     "gamemode_change": true,
+    "teleport": true,
     "world_change": true,
     "respawn": true,
     "enchant": true,

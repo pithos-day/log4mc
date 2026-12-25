@@ -78,6 +78,7 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 | `container_change` | 入れ物の中身を動かした | `container`、`block`、`entity`、`changes` |
 | `advancement` | 進捗を達成した | `advancement`、`announced`（画面に出る進捗か） |
 | `gamemode_change` | ゲームモードが変わった | `from`、`to`。共通の項目の `gamemode` は `from` と同じ |
+| `teleport` | 瞬間移動した | `from`、`to`、`reason`。共通の項目の `pos` は `from` と同じ |
 | `world_change` | ディメンションを移動した | `from`、`to` |
 | `respawn` | 復活した | `reason` |
 | `chat` | チャットを送った | `message` |
@@ -118,6 +119,7 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 {"type":"container_close","container":"chest","block":{"type":"minecraft:chest","x":18,"y":-60,"z":1},"entity":null}
 {"type":"advancement","advancement":"minecraft:story/mine_stone","announced":true}
 {"type":"gamemode_change","from":"survival","to":"spectator"}
+{"type":"teleport","from":{"world":"minecraft:overworld","x":0.5,"y":-60.0,"z":0.5},"to":{"world":"minecraft:overworld","x":0.438,"y":-59.951,"z":41.312},"reason":"ender_pearl"}
 {"type":"world_change","from":"minecraft:overworld","to":"minecraft:the_nether"}
 {"type":"respawn","reason":"death"}
 {"type":"chat","message":"こんにちは"}
@@ -154,6 +156,7 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 - `container_change` の `delta`: 入れたら正、出したら負
 - `activity`: 何もしていなければ、`from` や `to` は `null`。退出したときは、`session_end` の前に `to` が `null` の行を書く。共通の項目の `activity` は `from` と同じ
 - `server_load`: 前の行からの負荷。`tps` は1秒あたりの tick の数で、20 が正常。`mspt` は 1 tick の処理にかかったミリ秒の平均（`avg`）、95 パーセンタイル（`p95`）、最大（`max`）。`slowTicks` は 50 ミリ秒を超えた tick の数
+- `teleport` の `reason`: `ender_pearl`、`consumable_effect`（コーラスフルーツなど）、`nether_portal`、`end_portal`、`command`、`plugin`、`dismount`（乗り物から降りた）など、[Paper の TeleportCause](https://jd.papermc.io/paper/org/bukkit/event/player/PlayerTeleportEvent.TeleportCause.html) を小文字にしたもの。別のディメンションへ移ったときは、続けて `world_change` も書く。復活は `respawn` だけに書く
 - `respawn` の `pos`: 復活した場所。別のディメンションで復活したときは、先に `world_change` も書く
 
 ## craft の via

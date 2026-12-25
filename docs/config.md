@@ -83,7 +83,7 @@ java -Dlog4mc.config=/絶対パス/config.json -jar paper.jar
 | `craft`、`enchant`、`anvil`、`grindstone`、`consume` | 同じ名前 |
 | `item_pickup`、`item_drop`、`inventory_change` | 同じ名前 |
 | `mark`、`activity` | 同じ名前。[コマンド](#目印と行動を書き込む)で書き込んだもの |
-| `advancement`、`gamemode_change`、`world_change`、`respawn`、`chat` | 同じ名前 |
+| `advancement`、`gamemode_change`、`teleport`、`world_change`、`respawn`、`chat` | 同じ名前 |
 
 ## スペクテイター
 
