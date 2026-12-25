@@ -12,6 +12,7 @@ import java.util.Map;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.enchantments.Enchantment;
@@ -71,11 +72,21 @@ final class Describe {
     }
 
     static JsonObject block(Block block) {
+        return block(block.getType(), block.getX(), block.getY(), block.getZ());
+    }
+
+    static JsonObject block(Material type, int x, int y, int z) {
         JsonObject json = new JsonObject();
-        json.addProperty("type", block.getType().getKey().toString());
-        json.addProperty("x", block.getX());
-        json.addProperty("y", block.getY());
-        json.addProperty("z", block.getZ());
+        json.addProperty("type", type.getKey().toString());
+        json.addProperty("x", x);
+        json.addProperty("y", y);
+        json.addProperty("z", z);
+        return json;
+    }
+
+    static JsonArray blocks(List<Block> blocks) {
+        JsonArray json = new JsonArray();
+        blocks.forEach(block -> json.add(block(block)));
         return json;
     }
 

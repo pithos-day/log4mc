@@ -17,6 +17,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventPriority;
@@ -56,6 +57,7 @@ public final class Capture {
         sessionEvents.register();
         new CombatEvents(this).register();
         new WorldEvents(this).register();
+        new DestructionEvents(this).register();
         new ItemEvents(this).register();
         new InventoryEvents(this).register();
         new PeriodicRecords(this).register();
@@ -184,5 +186,13 @@ public final class Capture {
             details.accept(draft.body());
             write(draft);
         }
+    }
+
+    /** プレイヤーの行動ではない出来事を書く。共通の項目は {@code pos} だけになる。 */
+    void worldEvent(Location location, String type, Consumer<JsonObject> details) {
+        JsonObject body = new JsonObject();
+        body.add("pos", Describe.position(location));
+        details.accept(body);
+        write(new Draft(Instant.now(), Bukkit.getCurrentTick(), type, body));
     }
 }

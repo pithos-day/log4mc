@@ -1,6 +1,6 @@
 # 出力の形式
 
-README の「使い方」の続き。実機で取った記録が [examples](examples/) にある。
+README の「使い方」の続き。実機で取った記録が [examples](examples/) にある。0.1.0 で取ったものなので、後から足した項目と種類は入っていない。
 
 ## ファイル
 
@@ -42,7 +42,7 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 | `seq` | `instance` の中で、ファイルごとに 1 から増える番号。捨てた行の番号は飛ぶ |
 | `at`、`tick` | 起きた時刻。クリックの結果を待ってから書く行があるので、`seq` の順と前後することがある |
 | `type` | 行の種類 |
-| `player`、`session`、`gamemode`、`pos` | 誰が、どのセッションで、どこにいたか。`tracks.jsonl` は `session` と `pos` だけ |
+| `player`、`session`、`gamemode`、`pos` | 誰が、どのセッションで、どこにいたか。`tracks.jsonl` は `session` と `pos` だけ。`explosion`、`block_burn`、`entity_block_break` は `pos`（起きた場所）だけ |
 
 ブロックやアイテムなどの種類は `minecraft:stone` のようなキーで書く。分からない値は `null` にする。
 
@@ -60,6 +60,9 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 | `shoot` | 矢や雪玉などを放った | `projectile`、`weapon` |
 | `block_break` | ブロックを壊した | `block`、`tool` |
 | `block_place` | ブロックを置いた | `block` |
+| `explosion` | 爆発がブロックを壊した | `entity` か `block`（爆発したもの）、`causer`、`blocks`（壊れたブロックすべて） |
+| `block_burn` | ブロックが燃え尽きた | `block`、`fire`（燃え移った元の火） |
+| `entity_block_break` | プレイヤー以外のモブや飛び道具が、ブロックをなくした | `entity`、`causer`、`block` |
 | `interact` | 右クリックした | `action`（`block`、`entity`、`item`）、`hand`、`item`、`block`、`entity` |
 | `craft` | 作成、かまどの取り出し、取引 | `item`、`count`、`via` |
 | `enchant` | エンチャントテーブルで付与した | `item`、`enchants`、`requiredLevel`、`cost`（消費したレベル） |
@@ -88,6 +91,9 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 {"type":"shoot","projectile":"minecraft:snowball","weapon":"minecraft:snowball"}
 {"type":"block_break","block":{"type":"minecraft:spruce_log","x":2,"y":76,"z":8},"tool":null}
 {"type":"block_place","block":{"type":"minecraft:crafting_table","x":1,"y":72,"z":8}}
+{"type":"explosion","entity":{"type":"minecraft:creeper"},"block":null,"causer":null,"blocks":[{"type":"minecraft:oak_planks","x":99,"y":-60,"z":99},{"type":"minecraft:grass_block","x":100,"y":-61,"z":100}]}
+{"type":"block_burn","block":{"type":"minecraft:oak_leaves","x":104,"y":-56,"z":96},"fire":{"type":"minecraft:fire","x":104,"y":-55,"z":96}}
+{"type":"entity_block_break","entity":{"type":"minecraft:ravager"},"causer":null,"block":{"type":"minecraft:oak_leaves","x":104,"y":-60,"z":99}}
 {"type":"interact","action":"block","hand":"hand","item":null,"block":{"type":"minecraft:anvil","x":22,"y":-60,"z":-1},"entity":null}
 {"type":"craft","item":"minecraft:oak_planks","count":80,"via":"crafting_table"}
 {"type":"enchant","item":"minecraft:diamond_pickaxe","enchants":{"minecraft:unbreaking":1},"requiredLevel":1,"cost":1}
@@ -109,9 +115,11 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 - `session_end` の `reason`: `disconnected`、`kicked`、`timed_out`、`erroneous_state`、`server_stop`（停止）、`plugin_disable`（`/reload` など）
 - `alreadyOnline`: 記録を始めたときに、既に参加していたか。そのときの `firstJoin` は `null`
 - `totals`: セッションの開始からの累計。`distanceCm` は、サーバーの統計にある移動手段がすべて入る。ダメージはハート半分を 1 とする。途中で統計を減らされた項目は、その後 `null` になる
-- `killer`、`attacker`、`victim`: 種類（`type`）を書く。プレイヤーなら `uuid` と `name` も付ける
+- `killer`、`attacker`、`victim`、`entity`、`causer`: 種類（`type`）を書く。プレイヤーなら `uuid` と `name` も付ける
 - `drops`: 持ち物の枠ごとに書く。何も落とさなければ `[]`。落ちずに消える物（「消滅の呪い」が付いた物）と、シュルカーボックスなどの中身は含まない。死亡時に落とした物は、`item_drop` には書かない
 - `nearby`: 周囲 16 ブロックの生き物を、近い順に 16 体まで
+- `causer`: TNT やクリーパーに着火した相手、エンドクリスタルを攻撃した相手、飛び道具を放った相手。分からなければ `null`
+- `explosion`: 1回の爆発を1行にする。ベッドやリスポーンアンカーが爆発したときは `entity` が `null` になり、爆発したもの自体は `block` にだけ書く。ほかのプラグインが起こした爆発では、両方とも `null` になることがある
 - `damage` の `health`: ダメージを受ける前の体力
 - `container_change` の `delta`: 入れたら正、出したら負
 - `respawn` の `pos`: 復活した場所。別のディメンションで復活したときは、先に `world_change` も書く

@@ -76,6 +76,7 @@ java -Dlog4mc.config=/絶対パス/config.json -jar paper.jar
 | `container` | `container_open`、`container_change`、`container_close` |
 | `death`、`kill`、`damage`、`attack`、`shoot` | 同じ名前 |
 | `block_break`、`block_place`、`interact` | 同じ名前 |
+| `explosion`、`block_burn`、`entity_block_break` | 同じ名前 |
 | `craft`、`enchant`、`anvil`、`grindstone`、`consume` | 同じ名前 |
 | `item_pickup`、`item_drop`、`inventory_change` | 同じ名前 |
 | `advancement`、`world_change`、`respawn`、`chat` | 同じ名前 |
