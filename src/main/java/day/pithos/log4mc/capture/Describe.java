@@ -1,0 +1,162 @@
+package day.pithos.log4mc.capture;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import org.bukkit.Location;
+import org.bukkit.block.Block;
+import org.bukkit.damage.DamageSource;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.AbstractArrow;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Trident;
+import org.bukkit.inventory.EntityEquipment;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.EnchantmentStorageMeta;
+
+/** ゲーム内のものを、別のスレッドに渡せる JSON に写す。 */
+final class Describe {
+    private static final int NEARBY_RADIUS = 16;
+    private static final int NEARBY_LIMIT = 16;
+    private static final int POSITION_DIGITS = 3;
+
+    private Describe() {}
+
+    static JsonElement text(String value) {
+        return value == null ? JsonNull.INSTANCE : new JsonPrimitive(value);
+    }
+
+    static String lower(Enum<?> value) {
+        return value.name().toLowerCase(Locale.ROOT);
+    }
+
+    static double round(double value, int digits) {
+        double scale = Math.pow(10, digits);
+        return Math.round(value * scale) / scale;
+    }
+
+    static JsonObject position(Location location) {
+        return position(location, POSITION_DIGITS);
+    }
+
+    static JsonObject position(Location location, int digits) {
+        JsonObject json = new JsonObject();
+        json.addProperty("world", location.getWorld().getKey().toString());
+        json.addProperty("x", round(location.getX(), digits));
+        json.addProperty("y", round(location.getY(), digits));
+        json.addProperty("z", round(location.getZ(), digits));
+        return json;
+    }
+
+    static JsonObject block(Block block) {
+        JsonObject json = new JsonObject();
+        json.addProperty("type", block.getType().getKey().toString());
+        json.addProperty("x", block.getX());
+        json.addProperty("y", block.getY());
+        json.addProperty("z", block.getZ());
+        return json;
+    }
+
+    static String itemKey(ItemStack item) {
+        return item == null || item.isEmpty() ? null : item.getType().getKey().toString();
+    }
+
+    static JsonElement item(ItemStack item) {
+        return text(itemKey(item));
+    }
+
+    static JsonElement stack(ItemStack item) {
+        if (item == null || item.isEmpty()) {
+            return JsonNull.INSTANCE;
+        }
+        JsonObject json = new JsonObject();
+        json.addProperty("item", itemKey(item));
+        json.addProperty("count", item.getAmount());
+        return json;
+    }
+
+    /** エンチャントも含めた説明。付けられた名前は、書いた人の文章なので含めない。 */
+    static JsonElement stackWithEnchants(ItemStack item) {
+        JsonElement json = stack(item);
+        if (json instanceof JsonObject object) {
+            Map<Enchantment, Integer> enchants = item.getItemMeta() instanceof EnchantmentStorageMeta stored
+                    ? stored.getStoredEnchants()
+                    : item.getEnchantments();
+            object.add("enchants", enchants(enchants));
+        }
+        return json;
+    }
+
+    static JsonObject enchants(Map<Enchantment, Integer> enchants) {
+        JsonObject json = new JsonObject();
+        enchants.forEach((enchant, level) -> json.addProperty(enchant.getKey().toString(), level));
+        return json;
+    }
+
+    static JsonElement entity(Entity entity) {
+        if (entity == null) {
+            return JsonNull.INSTANCE;
+        }
+        JsonObject json = new JsonObject();
+        json.addProperty("type", entityKey(entity));
+        if (entity instanceof Player player) {
+            json.addProperty("uuid", player.getUniqueId().toString());
+            json.addProperty("name", player.getName());
+        }
+        return json;
+    }
+
+    static String entityKey(Entity entity) {
+        return entity.getType().getKey().toString();
+    }
+
+    /** 攻撃に使われた武器。飛び道具は、放ったときの弓などを返す。 */
+    static JsonElement weapon(DamageSource source) {
+        Entity direct = source.getDirectEntity();
+        if (direct instanceof Trident trident) {
+            return item(trident.getItemStack());
+        }
+        if (direct instanceof AbstractArrow arrow) {
+            return item(arrow.getWeapon());
+        }
+        if (direct instanceof LivingEntity attacker && direct.equals(source.getCausingEntity())) {
+            EntityEquipment equipment = attacker.getEquipment();
+            return equipment == null ? JsonNull.INSTANCE : item(equipment.getItemInMainHand());
+        }
+        return JsonNull.INSTANCE;
+    }
+
+    /** 周囲の生き物を、近い順に並べる。 */
+    static JsonArray nearby(Player player) {
+        Location center = player.getLocation();
+        record Neighbor(LivingEntity entity, Location location, double distanceSquared) {}
+        List<Neighbor> neighbors = player.getNearbyEntities(NEARBY_RADIUS, NEARBY_RADIUS, NEARBY_RADIUS).stream()
+                .filter(LivingEntity.class::isInstance)
+                .map(entity -> {
+                    Location location = entity.getLocation();
+                    return new Neighbor((LivingEntity) entity, location, location.distanceSquared(center));
+                })
+                .filter(neighbor -> neighbor.distanceSquared() <= NEARBY_RADIUS * NEARBY_RADIUS)
+                .sorted(Comparator.comparingDouble(Neighbor::distanceSquared))
+                .limit(NEARBY_LIMIT)
+                .toList();
+        JsonArray json = new JsonArray();
+        for (Neighbor neighbor : neighbors) {
+            JsonObject entry = entity(neighbor.entity()).getAsJsonObject();
+            entry.addProperty("x", round(neighbor.location().getX(), POSITION_DIGITS));
+            entry.addProperty("y", round(neighbor.location().getY(), POSITION_DIGITS));
+            entry.addProperty("z", round(neighbor.location().getZ(), POSITION_DIGITS));
+            entry.addProperty("health", round(neighbor.entity().getHealth(), 2));
+            json.add(entry);
+        }
+        return json;
+    }
+}
