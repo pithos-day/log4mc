@@ -17,6 +17,8 @@ import org.bukkit.entity.AbstractArrow;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
+import org.bukkit.entity.ThrowableProjectile;
 import org.bukkit.entity.Trident;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
@@ -27,6 +29,7 @@ final class Describe {
     private static final int NEARBY_RADIUS = 16;
     private static final int NEARBY_LIMIT = 16;
     private static final int POSITION_DIGITS = 3;
+    private static final double ROUNDABLE = 1e12;
 
     private Describe() {}
 
@@ -39,6 +42,10 @@ final class Describe {
     }
 
     static double round(double value, int digits) {
+        if (Math.abs(value) > ROUNDABLE) {
+            // /kill のダメージのように桁違いに大きい値は、丸めると壊れる
+            return value;
+        }
         double scale = Math.pow(10, digits);
         return Math.round(value * scale) / scale;
     }
@@ -121,17 +128,24 @@ final class Describe {
     /** 攻撃に使われた武器。飛び道具は、放ったときの弓などを返す。 */
     static JsonElement weapon(DamageSource source) {
         Entity direct = source.getDirectEntity();
-        if (direct instanceof Trident trident) {
-            return item(trident.getItemStack());
-        }
         if (direct instanceof AbstractArrow arrow) {
-            return item(arrow.getWeapon());
+            return launcher(arrow);
         }
         if (direct instanceof LivingEntity attacker && direct.equals(source.getCausingEntity())) {
             EntityEquipment equipment = attacker.getEquipment();
             return equipment == null ? JsonNull.INSTANCE : item(equipment.getItemInMainHand());
         }
         return JsonNull.INSTANCE;
+    }
+
+    /** 飛び道具を放った武器。トライデントや雪玉のように投げるものは、それ自体。分からなければ null。 */
+    static JsonElement launcher(Projectile projectile) {
+        return switch (projectile) {
+            case Trident trident -> item(trident.getItemStack());
+            case AbstractArrow arrow -> item(arrow.getWeapon());
+            case ThrowableProjectile thrown -> item(thrown.getItem());
+            default -> JsonNull.INSTANCE;
+        };
     }
 
     /** 周囲の生き物を、近い順に並べる。 */

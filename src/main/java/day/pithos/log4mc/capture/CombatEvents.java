@@ -114,7 +114,7 @@ final class CombatEvents {
         if (event.getEntity().getShooter() instanceof Player player) {
             capture.event(player, "shoot", body -> {
                 body.addProperty("projectile", Describe.entityKey(event.getEntity()));
-                body.add("weapon", Describe.item(player.getInventory().getItemInMainHand()));
+                body.add("weapon", Describe.launcher(event.getEntity()));
             });
         }
     }
