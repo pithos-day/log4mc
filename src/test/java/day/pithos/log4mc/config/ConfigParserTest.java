@@ -11,6 +11,7 @@ import java.util.EnumSet;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class ConfigParserTest {
@@ -73,19 +74,20 @@ class ConfigParserTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {
-        "{}",
-        "{\"outputDir\":\"runs/a\"}",
-        "{\"outputDir\":3}",
-        "{\"outputDir\":\"/a\",\"events\":{\"death\":\"yes\"}}",
-        "{\"outputDir\":\"/a\",\"events\":[]}",
-        "{\"outputDir\":\"/a\",\"samples\":{\"intervalSec\":-1}}",
-        "{\"outputDir\":\"/a\",\"samples\":{\"intervalSec\":1.5}}",
-        "{\"outputDir\":\"/a\",\"samples\":{\"fields\":\"xp\"}}",
-        "{\"outputDir\":\"/a\",\"totals\":{\"intervalSec\":1e99}}"
-    })
-    void 使えない値は拒む(String text) {
-        assertThrows(ConfigException.class, () -> ConfigParser.parse(text));
+    @CsvSource(delimiter = '|', textBlock = """
+            {}                                               | outputDir がありません
+            {"outputDir":"runs/a"}                           | outputDir は絶対パス
+            {"outputDir":3}                                  | outputDir は文字列
+            {"outputDir":"/a","events":{"death":"yes"}}      | events.death は
+            {"outputDir":"/a","events":[]}                   | events は
+            {"outputDir":"/a","samples":{"intervalSec":-1}}  | samples.intervalSec は
+            {"outputDir":"/a","samples":{"intervalSec":1.5}} | samples.intervalSec は
+            {"outputDir":"/a","samples":{"fields":"xp"}}     | samples.fields は
+            {"outputDir":"/a","totals":{"intervalSec":1e99}} | totals.intervalSec は
+            """)
+    void 使えない値は理由を示して拒む(String text, String reason) {
+        ConfigException error = assertThrows(ConfigException.class, () -> ConfigParser.parse(text));
+        assertTrue(error.getMessage().contains(reason), error.getMessage());
     }
 
     @Test
