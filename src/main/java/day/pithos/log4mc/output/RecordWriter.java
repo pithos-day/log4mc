@@ -133,8 +133,7 @@ public final class RecordWriter {
      */
     public boolean close(Duration limit) {
         closing.countDown();
-        long deadline = System.nanoTime() + limit.minus(ABANDON_GRACE).toNanos();
-        if (!join(Duration.ofNanos(Math.max(1, deadline - System.nanoTime())))) {
+        if (!join(limit.minus(ABANDON_GRACE))) {
             abandoned = true;
             thread.interrupt();
             join(ABANDON_GRACE);
@@ -144,16 +143,11 @@ public final class RecordWriter {
     }
 
     private boolean join(Duration limit) {
-        boolean interrupted = false;
         try {
             return thread.join(limit);
         } catch (InterruptedException e) {
-            interrupted = true;
+            Thread.currentThread().interrupt();
             return false;
-        } finally {
-            if (interrupted) {
-                Thread.currentThread().interrupt();
-            }
         }
     }
 

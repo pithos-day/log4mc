@@ -59,7 +59,11 @@ final class RecorderStatus {
     }
 
     void skip(RecordFile file) {
-        (file == RecordFile.SAMPLES ? skippedSamples : skippedTracks).incrementAndGet();
+        switch (file) {
+            case SAMPLES -> skippedSamples.incrementAndGet();
+            case TRACKS -> skippedTracks.incrementAndGet();
+            case EVENTS -> throw new IllegalArgumentException("定期的な記録ではありません: " + file);
+        }
     }
 
     void setLastError(String message) {

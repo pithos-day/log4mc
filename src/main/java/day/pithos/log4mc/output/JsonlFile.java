@@ -58,14 +58,8 @@ final class JsonlFile implements Closeable {
         }
         if (Json.isObject(new String(tail.array(), StandardCharsets.UTF_8))) {
             // 改行だけが書けていない
-            long complete = end;
             end = offset;
-            try {
-                append(NEWLINE, 1);
-            } catch (IOException e) {
-                end = complete;
-                throw e;
-            }
+            append(NEWLINE, 1);
         } else {
             channel.truncate(end);
             hadBrokenTail = true;
@@ -74,10 +68,7 @@ final class JsonlFile implements Closeable {
 
     /** 全部書けたときだけ行数に数える。失敗したら、同じ内容で呼び直してよい。 */
     void append(byte[] bytes, int rows) throws IOException {
-        if (dirty) {
-            channel.truncate(end);
-            dirty = false;
-        }
+        discardPartial();
         channel.position(end);
         dirty = true;
         ByteBuffer buffer = ByteBuffer.wrap(bytes);
