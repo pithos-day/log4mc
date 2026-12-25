@@ -146,36 +146,46 @@ final class InventoryEvents {
         JsonObject body = draft.body();
         ItemStack result = clicked.clone();
         int[] before = amounts(top, station.resultSlot());
-        if (station.via() == null) {
-            JsonArray inputs = new JsonArray();
-            for (int slot = 0; slot < before.length; slot++) {
-                if (before[slot] > 0) {
-                    inputs.add(Describe.stackWithEnchants(top.getItem(slot)));
-                }
-            }
-            body.add("inputs", inputs);
-            body.add("result", Describe.stackWithEnchants(result));
-            if (view instanceof AnvilView anvil) {
-                body.addProperty("cost", anvil.getRepairCost());
-            }
+        boolean isCraft = station.kind() == EventKind.CRAFT;
+        if (!isCraft) {
+            addInputsAndResult(body, view, before, result);
         }
         capture.defer(station.kind().key(), () -> {
-            int[] after = amounts(top, station.resultSlot());
-            int times = 0;
-            for (int slot = 0; slot < before.length; slot++) {
-                // craft として数える作業台では、1回に使う材料はどれも1個ずつ（機織り機の型紙は減らない）
-                times = Math.max(times, before[slot] - after[slot]);
-            }
-            if (times == 0) {
+            int used = maxDecrease(before, amounts(top, station.resultSlot()));
+            if (used == 0) {
                 return;
             }
-            if (station.via() != null) {
+            if (isCraft) {
+                // 1回に使う材料はどれも1個ずつなので、減った数が作った回数になる（機織り機の型紙は減らない）
                 body.add("item", Describe.item(result));
-                body.addProperty("count", times * result.getAmount());
+                body.addProperty("count", used * result.getAmount());
                 body.addProperty("via", station.via());
             }
             capture.write(draft);
         });
+    }
+
+    private static void addInputsAndResult(JsonObject body, InventoryView view, int[] amounts, ItemStack result) {
+        JsonArray inputs = new JsonArray();
+        for (int slot = 0; slot < amounts.length; slot++) {
+            if (amounts[slot] > 0) {
+                inputs.add(Describe.stackWithEnchants(view.getTopInventory().getItem(slot)));
+            }
+        }
+        body.add("inputs", inputs);
+        body.add("result", Describe.stackWithEnchants(result));
+        if (view instanceof AnvilView anvil) {
+            body.addProperty("cost", anvil.getRepairCost());
+        }
+    }
+
+    /** 最も多く減った枠の、減った数。どの枠も減っていなければ 0。 */
+    private static int maxDecrease(int[] before, int[] after) {
+        int max = 0;
+        for (int slot = 0; slot < before.length; slot++) {
+            max = Math.max(max, before[slot] - after[slot]);
+        }
+        return max;
     }
 
     private static int[] amounts(Inventory inventory, int slots) {
