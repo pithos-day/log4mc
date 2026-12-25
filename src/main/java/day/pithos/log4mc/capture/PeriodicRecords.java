@@ -26,7 +26,7 @@ final class PeriodicRecords {
 
     private record Track(
             String world, double x, double y, double z, double yaw, double pitch,
-            String input, List<String> state, String held, String vehicle) {}
+            String input, List<String> state, String held, String vehicle, double health, int food) {}
 
     private final Capture capture;
 
@@ -136,7 +136,9 @@ final class PeriodicRecords {
                 input(player.getCurrentInput()),
                 state(player),
                 Describe.itemKey(player.getInventory().getItemInMainHand()),
-                Describe.entityKey(player.getVehicle()));
+                Describe.entityKey(player.getVehicle()),
+                Describe.round(player.getHealth(), 2),
+                player.getFoodLevel());
     }
 
     private static String input(Input input) {
@@ -192,6 +194,8 @@ final class PeriodicRecords {
         body.add("state", state);
         body.addProperty("held", track.held());
         body.addProperty("vehicle", track.vehicle());
+        body.addProperty("health", track.health());
+        body.addProperty("food", track.food());
         return body;
     }
 }

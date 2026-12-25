@@ -8,7 +8,7 @@ README の「使い方」の続き。実機で取った記録が [examples](exam
 | --- | --- |
 | `events.jsonl` | 出来事。起きるたびに1行 |
 | `samples.jsonl` | 定期的に取った状態。プレイヤーごとに1行 |
-| `tracks.jsonl` | 細かい間隔で取った動き。変わったときだけ1行 |
+| `tracks.jsonl` | 細かい間隔で取った動きと体力。変わったときだけ1行 |
 | `recorder.json` | 記録の状態と、欠けの有無 |
 
 前回までの起動回では、`.jsonl` が gzip で圧縮した `.jsonl.gz` になる（[設定](config.md#古い記録の圧縮と削除)）。中身は変わらない。
@@ -165,12 +165,13 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 ## tracks.jsonl
 
 ```json
-{"v":1,"instance":"5c961c380ecb","seq":3,"at":"2026-12-26T02:32:17.804+09:00","tick":307,"type":"track","session":"7c0e12ab34cd","pos":{"world":"minecraft:overworld","x":-0.5,"y":-60.0,"z":-0.5,"yaw":90.0,"pitch":0.0},"input":"WR","state":["sprinting","on_ground"],"held":"minecraft:stone_sword","vehicle":null}
+{"v":1,"instance":"5c961c380ecb","seq":3,"at":"2026-12-26T02:32:17.804+09:00","tick":307,"type":"track","session":"7c0e12ab34cd","pos":{"world":"minecraft:overworld","x":-0.5,"y":-60.0,"z":-0.5,"yaw":90.0,"pitch":0.0},"input":"WR","state":["sprinting","on_ground"],"held":"minecraft:stone_sword","vehicle":null,"health":17.5,"food":18}
 ```
 
 - 行がない間は、前の行の状態が続いている。ただし、設定で[スペクテイター](config.md#スペクテイター)を記録しないときは、スペクテイターモードの間も行がない。区間は `gamemode_change` で分かり、戻ると必ず1行書く
 - `input`: 押しているキー。`W` `A` `S` `D`、`J`（ジャンプ）、`N`（スニーク）、`R`（ダッシュ）
 - `state`: `sneaking`、`sprinting`、`swimming`、`gliding`、`sleeping`、`on_ground` のうち、当てはまるもの
+- `health`、`food`: 体力と満腹度。体力はハート半分を 1 とする
 
 ## recorder.json
 
