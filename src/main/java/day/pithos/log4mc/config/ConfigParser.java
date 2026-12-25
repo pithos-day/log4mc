@@ -134,12 +134,7 @@ public final class ConfigParser {
             if (!(element instanceof JsonPrimitive primitive) || !primitive.isString()) {
                 throw new ConfigException("samples.fields は文字列の配列で指定してください: " + value);
             }
-            SampleField field = null;
-            for (SampleField candidate : SampleField.values()) {
-                if (candidate.key().equals(primitive.getAsString())) {
-                    field = candidate;
-                }
-            }
+            SampleField field = SampleField.fromKey(primitive.getAsString());
             if (field == null) {
                 unknown.add("samples.fields の " + primitive);
             } else {

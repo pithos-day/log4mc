@@ -13,4 +13,14 @@ public enum SampleField {
     public String key() {
         return name().toLowerCase(Locale.ROOT);
     }
+
+    /** 知らない値なら null。 */
+    static SampleField fromKey(String key) {
+        for (SampleField field : values()) {
+            if (field.key().equals(key)) {
+                return field;
+            }
+        }
+        return null;
+    }
 }
