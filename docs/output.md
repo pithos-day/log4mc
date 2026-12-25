@@ -161,7 +161,7 @@ JSONL は UTF-8 で、1行に1つの JSON を書く。既にある行は書き�
 ```json
 {
   "schema": 1,
-  "pluginVersion": "1.0.0",
+  "pluginVersion": "0.1.0",
   "serverId": null,
   "runId": "20261226-025859.418",
   "instance": "5c961c380ecb",
